@@ -5,6 +5,13 @@ All notable changes to `ai-evaluation-content`. Grouped by schema version / rele
 
 ## [Unreleased]
 
+### Shared `provenance` definition (no record change)
+
+- **Added** `provenance` to `schema/_shared.schema.json`, the same definition in every atlas
+  content repository, for model-written text. No type here refers to it: no job writes the
+  text of an evaluation record. The schema version is unchanged because no type's contract
+  changed.
+
 ### Schema 4.0 (strict schemas, a real version; breaking for a reader of the removed fields)
 
 All 152 records were brought to the version by the consumer's
