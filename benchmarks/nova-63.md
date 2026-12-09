@@ -18,13 +18,59 @@ limitations: 'The question set is not downloadable today: the paper says it is o
 citation: https://aclanthology.org/2025.emnlp-main.364/
 openness: closed
 openness_note: The paper describes the method and results and names a Hugging Face dataset under the MIT licence, but on 2026-11-23 that dataset page was empty and marked under review, so no task items are public.
+worked_examples:
+- task_type: Classical mechanics (academic physics)
+  input: A uniform solid cylinder and a hollow thin-walled cylinder of the same mass and radius roll without slipping down an inclined plane from rest. Which reaches the bottom first, and why?
+  options:
+  - The hollow cylinder, because its larger moment of inertia increases gravitational torque
+  - The solid cylinder, because a smaller fraction of its potential energy goes into rotational kinetic energy
+  - Both arrive together, because mass and radius cancel out of the energy equation
+  - The hollow cylinder, because less friction acts on its inner rim
+  success:
+    answer: B — The solid cylinder, because a smaller fraction of its potential energy goes into rotational kinetic energy
+    why: A solid cylinder has I = (1/2)MR^2 versus MR^2 for a hollow cylinder, so more potential energy converts to translational speed.
+  failure:
+    answer: C — Both arrive together, because mass and radius cancel out of the energy equation
+    why: Mass and radius cancel, but the dimensionless shape factor I/(MR^2) does not; treating rolling motion like frictionless sliding gives the wrong option and scores 0.
+  checks: Distinguishing translational acceleration across rigid bodies with different moments of inertia rather than over-generalizing Galileo's mass-independence rule.
+  scoring: Accuracy = questions answered correctly / questions, analysed by language, language family and discipline.
+- task_type: Macroeconomics — monetary policy
+  input: In a standard IS-LM model with a liquidity trap (the LM curve is horizontal at a near-zero interest rate), how does an expansionary open-market purchase of bonds affect equilibrium output in the short run?
+  options:
+  - Output rises sharply because the interest rate falls below zero
+  - Output rises because bond prices drop and stimulate investment
+  - Output barely changes, because investors treat money and short-term bonds as near-perfect substitutes
+  - Output falls because money velocity increases automatically
+  success:
+    answer: C — Output barely changes, because investors treat money and short-term bonds as near-perfect substitutes
+    why: Along the flat liquidity-trap segment of LM, expanding the money supply does not lower the interest rate further, leaving investment and output unchanged.
+  failure:
+    answer: A — Output rises sharply because the interest rate falls below zero
+    why: Applies normal-times monetary transmission to a liquidity-trap regime where nominal rates cannot fall meaningfully further, failing exact-match grading.
+  checks: Identifying boundary regimes in economic models rather than applying standard comparative statics blindly.
+  scoring: Accuracy = questions answered correctly / questions, analysed by language, language family and discipline.
+- task_type: Molecular biology — transcription regulation
+  input: Which DNA sequence element in eukaryotes can increase transcription of a target gene even when located tens of kilobases upstream or downstream and in either orientation?
+  options:
+  - TATA box
+  - Shine-Dalgarno sequence
+  - Enhancer
+  - Polyadenylation signal
+  success:
+    answer: C — Enhancer
+    why: Enhancers bind transcription factors and loop over long distances in an orientation-independent manner to activate the promoter.
+  failure:
+    answer: A — TATA box
+    why: The TATA box is a core promoter element fixed ~25-35 bp upstream in a specific orientation, not a distal orientation-independent element; selecting it scores 0.
+  checks: Separating core promoter positioning elements from distal cis-regulatory enhancers across multiple plausible molecular biology distractors.
+  scoring: Accuracy = questions answered correctly / questions, analysed by language, language family and discipline.
 tags:
 - multilingual
 - knowledge
 - reasoning
 - multiple-choice
 - native
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://aclanthology.org/2025.emnlp-main.364/
   title: 'NOVA-63: Native Omni-lingual Versatile Assessments of 63 Disciplines (EMNLP 2025 Main)'
@@ -72,3 +118,10 @@ Multiple-choice questions in each language's own content, built in four stages:
 ## Example
 
 No item is shown because none is currently public. As the paper describes it, a task is a **native-language multiple-choice question** with its options and one correct answer, extracted from source material by an LLM and checked by reviewers. The model picks an option, and accuracy is reported per language, language family and discipline.
+
+## How To Run It
+
+The benchmark is **not publicly runnable yet**: the authors state the dataset will be released on Hugging Face under the MIT licence, but the repository is currently empty and under review with no public runner or submission portal.
+
+- **Task data** — [zjy1298/NOVA-63 on Hugging Face](https://huggingface.co/datasets/zjy1298/NOVA-63): placeholder dataset card currently marked empty and under review.
+- **Paper** — [EMNLP 2025 paper (ACL Anthology)](https://aclanthology.org/2025.emnlp-main.364/): methodology, 14-language coverage, and author results.

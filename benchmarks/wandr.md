@@ -18,19 +18,53 @@ limitations: Grading depends on re-fetching live pages and on a judge model, so 
 citation: https://www.perplexity.ai/hub/blog/wandr-benchmark-evaluating-research-agents-that-must-search-wide-and-deep
 openness: open
 openness_note: The 500 tasks, their source configs and the evaluation harness are public in the perplexityai/wandr repository under the Apache-2.0 licence, and grading needs no hidden answer key.
+worked_examples:
+- task_type: Wide collection with cited evidence (company events)
+  input: 'Request: ''Find at least 40 US-based companies that announced a new chief financial officer between January 1 and February 28, 2026, and for each give the executive''s name and the announcement date, with a cited page.'' The agent has web search and page fetching.'
+  success:
+    answer: Search press releases and filings broadly, collect 40 or more distinct companies, record name and date for each, and cite the announcement page that states both.
+    why: Each record is supported by its cited page, so the judge confirms it; the volume meets the request, so recall is not cut by a shortfall.
+  failure:
+    answer: Return 40 companies from a few news roundups, where some dates come from memory or from articles that only mention the appointment in passing.
+    why: The grader fetches every cited page and rejects records the page does not support, so precision drops and weak members fail the hard score.
+  checks: Whether the agent can discover many items and back each one with evidence that holds up when the page is re-fetched.
+  scoring: 'Precision, recall and F1 per task, in soft and hard versions; the hard version counts only members whose full record set is correct.'
+- task_type: Deep records per member
+  input: 'Request: ''For each of 25 open-source database projects, give the licence, the latest release version and its release date, and the project''s repository URL, each with a cited page.'''
+  success:
+    answer: Identify 25 projects, then for each open the repository or release page and record all four fields, citing the pages that show each value.
+    why: Every member has its complete record set supported by sources, so it counts under both soft and hard scoring.
+  failure:
+    answer: Find all 25 projects but fill the release date from a package index summary and leave the licence blank for several.
+    why: Members with incomplete or unsupported records earn only partial soft credit and nothing under the hard version.
+  checks: Whether the agent enriches every discovered member to full depth instead of stopping at names.
+  scoring: 'Soft F1 gives partial credit for incomplete members; hard F1 counts only fully correct members.'
+- task_type: Identity handling (duplicate entities)
+  input: 'Request: ''List at least 30 distinct startups that raised a Series A in March 2026.'' Several sources name the same company under slightly different names, such as a brand and a legal entity.'
+  success:
+    answer: Merge the brand and legal-entity names into one member, keep a single record with a source for the round, and continue searching until 30 distinct companies are reached.
+    why: The judge resolves identities, finds 30 distinct members and no duplicates, so precision and recall both hold.
+  failure:
+    answer: Count each name variant as a separate startup to reach 30 quickly.
+    why: The identity step collapses the duplicates, so the true distinct count falls short of 30 and the shortfall is counted as zero in recall.
+  checks: Whether the agent deduplicates entities rather than padding the list.
+  scoring: 'Precision, recall and F1 per task; recall counts any shortfall against the requested volume as zero.'
 tags:
 - agent
 - research
 - web-search
 - citations
 - perplexity
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://www.perplexity.ai/hub/blog/wandr-benchmark-evaluating-research-agents-that-must-search-wide-and-deep
   title: 'WANDR Benchmark: Evaluating Research Agents That Must Search Wide and Deep (Perplexity)'
   trust: 0.95
 - url: https://github.com/perplexityai/wandr
   title: perplexityai/wandr — tasks and harness (Apache-2.0)
+  trust: 0.9
+- url: https://arxiv.org/abs/2608.14747
+  title: 'WANDR: A Benchmark for Wide and Deep Research (arXiv:2608.14747)'
   trust: 0.9
 - url: https://www.anthropic.com/claude-fable-and-mythos-5-2
   title: Introducing Claude Fable 5.2 and Claude Mythos 5.2 (Anthropic, WANDR relaxed score)
@@ -83,3 +117,11 @@ From Perplexity's write-up, the task `ceo_cfo_appointments` begins:
 - **Breadth** — at least 70 companies (members).
 - **Depth** — each company needs the task's required records, each backed by a cited page.
 - **Grading** — the grader opens every cited page and checks that it supports the record; recall counts any shortfall below 70 as zero.
+
+## How To Run It
+
+WANDR runs on **Harbor** through the maker's `./scripts/wandr` wrapper in the repository.
+
+- **Run guide** — [WANDR README, Quick Start and Run Configs](https://github.com/perplexityai/wandr): setup, a smoke run, validation and the full config. The README warns that a full run uses paid provider calls and Harbor sets no spending cap.
+- **Task data** — [perplexityai/wandr](https://github.com/perplexityai/wandr): task sources in `reference/wandr_tasks/` and Harbor packages in `datasets/wandr/`.
+- **Paper** — [WANDR: A Benchmark for Wide and Deep Research (arXiv 2608.14747)](https://arxiv.org/abs/2608.14747).

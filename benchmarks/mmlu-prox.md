@@ -125,7 +125,7 @@ tags:
 - knowledge
 - reasoning
 - multiple-choice
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2503.10497
   title: 'MMLU-ProX: A Multilingual Benchmark for Advanced Large Language Model Evaluation (Xuan et al., 2025)'
@@ -138,6 +138,9 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/li-lab/MMLU-ProX
   title: li-lab/MMLU-ProX — dataset card (MIT licence, 29 languages)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu_prox
+  title: lm-evaluation-harness task mmlu_prox (EleutherAI)
   trust: 0.9
 related:
 - benchmark/mmlu-pro
@@ -180,3 +183,12 @@ From the Afrikaans (`af`) test split on the Hugging Face dataset card (MIT licen
 - **Question** — "Waarom is parvovirusse 'n hoogs impakvolle parasiet?" (Why are parvoviruses a highly impactful parasite?)
 - **Seven options**, including "Hulle kan verskeie spesies infekteer" (They can infect multiple species) and "Repliseer slegs in delende selle" (Replicate only in dividing cells).
 - **Key** — **B**, "Omdat hulle geen nukleïensuur het nie" (Because they have no nucleic acid). Every language version carries the same questions.
+
+## How To Run It
+
+The maker's repository drives it through EleutherAI's **lm-evaluation-harness**.
+
+- **Run guide** — [MMLU-ProX README, Usage](https://github.com/weihao1115/MMLU-ProX): an `lm_eval` command with the task `mmlu_prox_<lang>`, plus the vLLM versions it was tested with.
+- **Task data** — [MMLU-ProX on Hugging Face](https://huggingface.co/datasets/li-lab/MMLU-ProX): 29 language subsets, a 70-row validation split for few-shot prompts and the test split.
+- **Paper** — [arXiv 2503.10497](https://arxiv.org/abs/2503.10497): the main 5-shot chain-of-thought setting.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu_prox): third-party harness most labs use.

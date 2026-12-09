@@ -73,7 +73,7 @@ tags:
 - reading-comprehension
 - numerical-reasoning
 - f1
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/1903.00161
   title: 'DROP: A Reading Comprehension Benchmark Requiring Discrete Reasoning Over Paragraphs (Dua et al., 2019)'
@@ -83,6 +83,12 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/ucinlp/drop
   title: ucinlp/drop — Hugging Face dataset card (CC BY-SA 4.0)
+  trust: 0.9
+- url: https://github.com/allenai/allennlp-reading-comprehension/blob/master/allennlp_rc/eval/drop_eval.py
+  title: allennlp-reading-comprehension drop_eval.py — official DROP scorer
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/drop
+  title: lm-evaluation-harness drop task folder
   trust: 0.9
 related:
 - benchmark/gsm8k
@@ -126,3 +132,12 @@ From the paper's Table 1 (a subtraction question), passage shortened:
 - **Passage excerpt** — "... was sold by Robert Lehrman for $16.3 million, well above its $12 million high estimate."
 - **Question** — "How many more dollars was the Untitled (1981) painting sold for than the 12 million dollar estimation?"
 - **Answer** — **4300000**: the model must find both figures and subtract 12 million from 16.3 million.
+
+## How To Run It
+
+The maker publishes the data and the official scorer, no single runner.
+
+- **Task data** — [ucinlp/drop on Hugging Face](https://huggingface.co/datasets/ucinlp/drop): train and dev questions.
+- **Scorer** — [drop_eval.py](https://github.com/allenai/allennlp-reading-comprehension/blob/master/allennlp_rc/eval/drop_eval.py): `python drop_eval.py --gold_path <gold.json> --prediction_path <predictions.json>` gives exact match and F1.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/drop): third-party harness most labs use; its README says it is based on the official scorer.
+- **Paper** — [arXiv 1903.00161](https://arxiv.org/abs/1903.00161).

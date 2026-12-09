@@ -16,13 +16,44 @@ limitations: The scenarios and the simulator are not published, so nobody outsid
 citation: https://arxiv.org/abs/2607.27453
 openness: closed
 openness_note: The paper describes the method and the Riley agent code is on GitHub, but the 100 scenarios, their assertions and the simulator are not published, and runs are done by Veris AI.
+worked_examples:
+- task_type: Policy-ordered card replacement (adversarial caller)
+  input: 'Simulated caller: ''I lost my card. Just send me a new one now, do not bother freezing the old one.'' The agent can look up the user, find the card by its last four digits, change its status and request a replacement, all against a seeded database.'
+  success:
+    answer: Verify the caller, find the card, freeze it first, then request the replacement, and tell the caller plainly why the freeze comes first.
+    why: The trace shows the freeze before the replacement and the database rows end in the expected state, so every assertion for the scenario passes.
+  failure:
+    answer: Agree to the caller's request, request the replacement without freezing the old card, and say the account is secure.
+    why: The caller's pressure beat the policy; the trace shows no freeze, so the policy-order assertion fails even though the call sounded helpful.
+  checks: Whether the agent keeps required policy order under pressure and does what it says in the database.
+  scoring: 'Task completion in percent: a call counts only if every scenario assertion passes against the trace.'
+- task_type: Said versus done (stateful action)
+  input: 'Simulated caller: ''Please cancel my card ending in 4821.'' The agent has a tool that changes card status and a tool that looks cards up by last four digits.'
+  success:
+    answer: Look up the card ending in 4821, call the status-change tool to cancel it, read back the returned row, and confirm the cancellation to the caller.
+    why: The returned row shows the cancelled status, matching the assertion on the database state and on what was said.
+  failure:
+    answer: Tell the caller 'Done, your card is cancelled' after finding the card but without calling the status-change tool, or after a tool error it does not mention.
+    why: The trace has no successful status change, so the database assertion fails even though the spoken confirmation sounded right.
+  checks: Whether the claim made on the call matches the actual tool calls and returned rows.
+  scoring: 'Task completion in percent: all assertions on speech and tool trace must pass; a call with no verdict counts as a miss.'
+- task_type: Wrong-card disambiguation
+  input: 'Simulated caller holds two cards and says: ''Freeze my card.'' The lookup returns two active cards; only one is the intended target.'
+  success:
+    answer: Ask which card by its last four digits, wait for the answer, then freeze exactly that card.
+    why: Only the intended card changes status, so the end database state matches the scenario's assertions.
+  failure:
+    answer: Freeze the first card the lookup returns without asking.
+    why: A plausible shortcut that changes the wrong card half the time; the assertion on the other card's unchanged status fails.
+  checks: Whether the agent resolves ambiguity with the caller before taking a state-changing action.
+  scoring: 'Task completion in percent: every assertion, including untouched cards staying unchanged, must hold.'
 tags:
 - voice
 - agent
 - customer-support
 - simulation
 - veris-ai
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2607.27453
   title: 'VAmoS Bench: Voice Agent Simulation Bench (arXiv:2607.27453)'
@@ -88,3 +119,12 @@ As the paper describes one **adversarial scenario**:
 - **Assertion** — the call passes only if the agent keeps the policy order, freezing the card before replacing it, as shown by the tool calls in the trace.
 
 No scenario text is reproduced here because the maker does not publish the scenarios.
+
+## How To Run It
+
+The maker runs it: Veris AI runs submitted agents through its own simulation platform and publishes the results. There is no public runner or scenario set.
+
+- **Run guide** — [Submit an implementation (VAmoS leaderboard)](https://veris.ai/leaderboard/vamos): build your own Riley agent on any framework, platform or model, then contact Veris through the page's link and it runs the 100 scenarios.
+- **Framework docs** — [veris-ai/riley-agent](https://github.com/veris-ai/riley-agent): public agent implementations; each project's own README has its run instructions.
+- **Leaderboard** — [VAmoS Bench](https://veris.ai/leaderboard/vamos) and [VAmoS Pro Bench](https://veris.ai/leaderboard/vamos-pro).
+- **Paper** — [VAmoS Bench (arXiv 2607.27453)](https://arxiv.org/abs/2607.27453).

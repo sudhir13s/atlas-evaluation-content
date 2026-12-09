@@ -74,7 +74,7 @@ tags:
 - competition
 - reasoning
 - chain-of-thought
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2103.03874
   title: Measuring Mathematical Problem Solving With the MATH Dataset (Hendrycks et al., 2021)
@@ -87,6 +87,9 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/qwedsacf/competition_math
   title: competition_math — Hugging Face copy linked from the official repository (12,500 rows, MIT)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/hendrycks_math
+  title: EleutherAI lm-evaluation-harness — Hendrycks MATH task
   trust: 0.9
 related:
 - benchmark/gsm8k
@@ -128,3 +131,12 @@ From the paper's Figure 1, closely paraphrased:
 - **Problem** — Tom has a red marble, a green marble, a blue marble and three identical yellow marbles. How many different groups of two marbles can Tom choose?
 - **Working** — two yellows give 1 group; two different colours among the 4 colours give C(4,2) = 6 groups.
 - **Answer** — `\boxed{7}`. An answer of 15, which treats the yellow marbles as distinct, scores wrong.
+
+## How To Run It
+
+The maker publishes dataset loaders and boxed-answer evaluation code in **hendrycks/math**, with no single maintained official CLI runner.
+
+- **Run guide** — [hendrycks/math](https://github.com/hendrycks/math): reference evaluation scripts and LaTeX answer-normalization utilities.
+- **Task data** — [qwedsacf/competition_math on Hugging Face](https://huggingface.co/datasets/qwedsacf/competition_math): 12,500 MIT-licensed problems linked from the official repository.
+- **Paper** — [arXiv:2103.03874](https://arxiv.org/abs/2103.03874).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/hendrycks_math): third-party harness most labs use.

@@ -75,7 +75,7 @@ tags:
 - multi-turn
 - user-simulation
 - customer-service
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2506.07982
   title: 'τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment (Barres et al., 2025)'
@@ -85,6 +85,12 @@ sources:
   trust: 0.95
 - url: https://github.com/sierra-research/tau2-bench
   title: sierra-research/tau2-bench (official repo, MIT licence)
+  trust: 0.9
+- url: https://github.com/sierra-research/tau2-bench/blob/main/docs/running-the-benchmark.md
+  title: tau2-bench — running the benchmark (maker's guide)
+  trust: 0.9
+- url: https://taubench.com
+  title: τ-bench leaderboard (Sierra)
   trust: 0.9
 related:
 - benchmark/tau-voice
@@ -141,3 +147,12 @@ From the paper's Appendix A.2, telecom task `[service_issue]airplane_mode_on|uns
 - **Hidden state** — the user's phone has **airplane mode on** and an **unseated SIM card**.
 - **User scenario** — the simulated customer calls because the phone has shown no service for a few hours, follows the agent's suggestions and shows mild frustration if the first attempt fails.
 - **Success** — the agent must get the user to turn airplane mode off and reseat the SIM; the check is that the **service status ends up connected**.
+
+## How To Run It
+
+τ²-bench runs on the maker's own **`tau2` command-line tool**, installed from the sierra-research repository.
+
+- **Run guide** — [Running the benchmark](https://github.com/sierra-research/tau2-bench/blob/main/docs/running-the-benchmark.md): text and voice runs, defaults, scoring and judging.
+- **Framework docs** — [tau2-bench repository README](https://github.com/sierra-research/tau2-bench): uv install, API-key setup and a first custom run with `tau2 run`.
+- **Leaderboard** — [taubench.com](https://taubench.com): maker's leaderboard; the repository's submission guide is `docs/leaderboard-submission.md`.
+- **Paper** — [τ²-Bench (arXiv 2506.07982)](https://arxiv.org/abs/2506.07982).

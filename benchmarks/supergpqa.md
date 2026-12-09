@@ -130,7 +130,7 @@ tags:
 - reasoning
 - graduate-level
 - frontier
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2502.14739
   title: 'SuperGPQA: Scaling LLM Evaluation across 285 Graduate Disciplines (M-A-P Team, 2025)'
@@ -181,3 +181,11 @@ From the Hugging Face dataset card (ODC-BY), discipline Science, field Mathemati
 - **Question** — "Among the following differential equations, ( ) is a homogeneous equation."
 - **Options** — ten candidate equations, such as xy' = y(ln y - ln x + 2) and xy' = y(ln y + ln x).
 - **Key** — **F**, xy' = y(ln y - ln x). The model must pick that letter; any other letter scores zero for the item.
+
+## How To Run It
+
+SuperGPQA runs with the maker's inference and evaluation scripts in its GitHub repository.
+
+- **Run guide** — [SuperGPQA README](https://github.com/SuperGPQA/SuperGPQA): `infer/infer.py` with a config, split and mode (`zero-shot` or five-shot), then `python eval/eval.py --evaluate_all`.
+- **Task data** — [m-a-p/SuperGPQA on Hugging Face](https://huggingface.co/datasets/m-a-p/SuperGPQA): 26.5k rows, ODC-BY licence.
+- **Paper** — [arXiv 2502.14739](https://arxiv.org/abs/2502.14739).

@@ -99,7 +99,7 @@ tags:
 - multiple-choice
 - data-quality
 - mmlu
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2406.04127
   title: Are We Done with MMLU? (Gema et al., 2024)
@@ -116,6 +116,9 @@ sources:
 - url: https://github.com/aryopg/mmlu-redux
   title: MMLU-Redux GitHub repository
   trust: 0.85
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu-redux/generative
+  title: lm-evaluation-harness task mmlu-redux, generative (EleutherAI)
+  trust: 0.9
 related:
 - benchmark/mmlu
 - benchmark/mmlu-pro
@@ -158,3 +161,12 @@ From the abstract-algebra subset of MMLU-Redux 2.0 on Hugging Face (CC BY 4.0):
 - **Question** — "The element (4, 2) of Z_12 x Z_8 has order"
 - **Choices** — 4, 8, 12, 6; MMLU key index 2, i.e. **12**.
 - **Annotation** — `ok`: the question is clear and the key is right (4 has order 3 in Z_12, 2 has order 4 in Z_8, and the least common multiple is 12).
+
+## How To Run It
+
+The maker publishes the data and error-detection scripts, with no single runner for plain accuracy.
+
+- **Run guide** — [MMLU-Redux README, Error Detection Evaluation](https://github.com/aryopg/mmlu-redux): zero-shot, few-shot and retrieval scripts that test whether a model can spot erroneous questions, not a plain accuracy run.
+- **Task data** — [MMLU-Redux 2.0 on Hugging Face](https://huggingface.co/datasets/edinburgh-dawg/mmlu-redux-2.0): filter on `error_type`; the `correct_answer` column holds the annotators' suggested key.
+- **Paper** — [arXiv 2406.04127](https://arxiv.org/abs/2406.04127): the annotation protocol and results.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu-redux/generative): third-party harness most labs use; its README names four generative group tasks (`mmlu_redux_stem_generative` and three more).

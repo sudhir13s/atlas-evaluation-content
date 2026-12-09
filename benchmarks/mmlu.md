@@ -98,8 +98,11 @@ tags:
 - knowledge
 - multiple-choice
 - reasoning
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu
+  title: lm-evaluation-harness mmlu tasks
+  trust: 0.9
 - url: https://arxiv.org/abs/2009.03300
   title: Measuring Massive Multitask Language Understanding (Hendrycks et al., 2020)
   trust: 0.95
@@ -157,3 +160,12 @@ From the anatomy test split on the Hugging Face dataset card (MIT licence):
 - **Question** — "What is the embryological origin of the hyoid bone?"
 - **Options** — (A) the first pharyngeal arch, (B) the first and second pharyngeal arches, (C) the second pharyngeal arch, (D) the second and third pharyngeal arches.
 - **Key** — **D**. A model is correct only if the letter it picks matches the key.
+
+## How To Run It
+
+The maker publishes the data and its own evaluation scripts, with no general-purpose runner.
+
+- **Run guide** — [hendrycks/test repository](https://github.com/hendrycks/test): OpenAI API evaluation code (`evaluate.py`) and the data download link.
+- **Task data** — [cais/mmlu on Hugging Face](https://huggingface.co/datasets/cais/mmlu): 57 subject subsets plus `all` (MIT).
+- **Paper** — [arXiv 2009.03300](https://arxiv.org/abs/2009.03300): the 5-shot prompt and scoring.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu): third-party harness most labs use; letter, cloze-style and generative variants.

@@ -75,7 +75,7 @@ tags:
 - computer-use
 - long-horizon
 - real-world
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2606.05405
   title: Agents' Last Exam (arXiv:2606.05405)
@@ -88,6 +88,9 @@ sources:
   trust: 0.9
 - url: https://github.com/rdi-berkeley/agents-last-exam
   title: rdi-berkeley/agents-last-exam — official GitHub repository
+  trust: 0.9
+- url: https://github.com/rdi-berkeley/agents-last-exam/blob/main/docs/releases/v1.1.md
+  title: Agents' Last Exam v1.1 run and upgrade guide
   trust: 0.9
 related:
 - benchmark/bfcl-v4
@@ -150,3 +153,12 @@ The paper's Section 2.1 gives this as a suitable task: **"Move a running cheetah
 - **How a task like this is graded** — a gate (for example, the output file exists and parses) and then a deterministic comparison with the expert's hidden reference.
 
 The public tasks themselves can be browsed in the repository's `tasks/` folder.
+
+## How To Run It
+
+Agents' Last Exam runs on **`ale_run`**, the maker's sandboxed evaluation toolkit in `rdi-berkeley/agents-last-exam`.
+
+- **Run guide** — [ALE v1.1 run and upgrade guide](https://github.com/rdi-berkeley/agents-last-exam/blob/main/docs/releases/v1.1.md): pinned asset manifest, VM/Docker setup and active 122-task list.
+- **Framework docs** — [rdi-berkeley/agents-last-exam README](https://github.com/rdi-berkeley/agents-last-exam): `ale_run` toolkit overview and harness integrations.
+- **Leaderboard** — [Agents' Last Exam leaderboard](https://agents-last-exam.org/leaderboard): v1.1 and legacy v1.0 results.
+- **Paper** — [Agents' Last Exam on arXiv](https://arxiv.org/abs/2606.05405): task pool construction, gate-and-score grading and tier breakdowns.

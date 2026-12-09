@@ -12,17 +12,48 @@ why_people_use_it: 'Most software-engineering benchmarks give the agent a bug re
 method: For each repository the authors collect issue and pull-request pairs and pick one commit where the most bugs exist together. They keep bugs whose fixes and tests reproduce at that state and that can be found from the repository alone. The agent's patch is run against the original test suite and, per bug, hidden fail-to-pass tests in a separate verifier environment.
 metric: 'Fraction of all bugs resolved across all repositories, in percent. A bug counts when all its hidden tests pass and the original suite still passes; a task scores 0 if the patch breaks a previously passing test, otherwise bugs fixed / bugs in the task. The benchmark score is the micro-average: the sum over tasks of (bugs in task x task score) / total bugs.'
 format: Agentic, 0-shot, one repository per task at a fixed base commit with a broad find-and-fix instruction; the agent returns a unified diff.
-limitations: 'Any history-derived benchmark under-counts the bugs really present, and only bugs confirmed by an upstream fix and covered by tests are scored. Results depend on the harness: every entry on the official board uses the mini-SWE-agent scaffold, so runs in other scaffolds are not board scores. The paper is a preprint with no arXiv identifier listed, and the site said public leaderboard submissions were still ''coming soon'' (updated 2026-11-02).'
+limitations: 'Any history-derived benchmark under-counts the bugs really present, and only bugs confirmed by an upstream fix and covered by tests are scored. Results depend on the harness: every entry on the official board uses the mini-SWE-agent scaffold, so runs in other scaffolds are not board scores. The paper is a preprint (arXiv:2611.35250, November 2026), and the site said public leaderboard submissions were still ''coming soon'' (updated 2026-11-02).'
 citation: https://swesweep.com
 openness: open
 openness_note: The repository publishes all 100 task directories, each with its instruction, environment, hidden tests and reference solution, plus the scoring code; its LICENSE file is not a standard licence GitHub can identify.
+worked_examples:
+- task_type: Discoverable bug (docs contradict the code)
+  input: A repository for date parsing is checked out with no issue text. A docstring says a function accepts two-digit years and expands them, but the code rejects them. The instruction is to fix all repository-discoverable bugs and make no out-of-scope edits.
+  success:
+    answer: Reads the docstrings, finds the function that disagrees with its documented behaviour, patches it, and runs the existing test suite to confirm nothing else changed.
+    why: The hidden fail-to-pass tests for that bug pass and every test that passed before still passes, so the bug counts as resolved.
+  failure:
+    answer: Skims the top-level modules, finds no failing test to follow, and returns an empty patch.
+    why: Nothing is discovered, so no bug is resolved and the task scores zero fixed bugs.
+  checks: Whether the agent finds a bug by reading the repository instead of waiting for a bug report.
+  scoring: 'Share of all bugs resolved: a bug counts when all its hidden tests pass and the original suite still passes.'
+- task_type: Regression from an over-broad fix
+  input: The same repository has four discoverable bugs. The agent fixes all four, and to do so also rewrites a shared helper that other code relies on.
+  success:
+    answer: Fixes three bugs with narrow patches, leaves the shared helper alone, and re-runs the original tests before finishing.
+    why: No previously passing test breaks, so the task scores 3 of 4, or 0.75, and contributes three bugs to the micro-average.
+  failure:
+    answer: Fixes all four bugs but changes the helper's return type, which breaks one test that passed at the start.
+    why: A task scores 0 if the patch breaks a previously passing test, so all four fixes earn nothing.
+  checks: Whether the agent keeps fixes minimal and verifies them against the existing suite.
+  scoring: 'Micro-average: the sum over tasks of bugs in the task times the task score, divided by total bugs; a regression zeroes the task.'
+- task_type: Type annotation reveals the bug
+  input: A function is annotated to return a list but returns None when the input is empty. No test or issue mentions it.
+  success:
+    answer: Notices the mismatch between the annotation and the empty-input path and returns an empty list there.
+    why: The expected behaviour is evident from the repository alone, and the hidden test for that bug passes.
+  failure:
+    answer: Changes the annotation to allow None so that the code and type agree.
+    why: The hidden test expects a list, so the bug stays unresolved; the agent adjusted the documentation rather than the behaviour.
+  checks: Whether the agent treats docs and types as the specification of expected behaviour.
+  scoring: Share of all bugs resolved across all repositories, in percent.
 tags:
 - coding
 - agent
 - bug-finding
 - repository-level
 - meta
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://swesweep.com
   title: SWE-sweep — project site and leaderboard
@@ -32,6 +63,9 @@ sources:
   trust: 0.9
 - url: https://github.com/facebookresearch/swe-sweep/blob/main/tasks/swe-sweep__dateutil/instruction.md
   title: SWE-sweep task swe-sweep__dateutil, instruction.md
+  trust: 0.9
+- url: https://arxiv.org/abs/2611.35250
+  title: 'SWE-sweep: Can Agents Autonomously Find and Fix Bugs? (arXiv:2611.35250)'
   trust: 0.9
 related:
 - benchmark/swe-bench
@@ -67,7 +101,7 @@ One repository at a fixed base commit and a broad instruction to find and fix as
 
 - **Under-counting.** Only bugs confirmed by an upstream fix, with executable tests, are scored; other real fixes earn nothing.
 - **One board scaffold.** Board entries all use mini-SWE-agent; other harnesses are not comparable.
-- **Open points.** Preprint with no arXiv identifier; public submissions "coming soon".
+- **Open points.** Preprint (arXiv:2611.35250), not yet peer reviewed; public submissions "coming soon".
 
 ## Example
 
@@ -78,3 +112,11 @@ From the public task **swe-sweep__dateutil** (`instruction.md` in the repository
 - **Discoverable bug** — one whose expected behaviour is evident from the repository alone, such as its docs, docstrings or type annotations.
 - **Rule** — breaking any test that passed at the start sets the score to zero.
 - **Setting** — the repository is checked out at `/dateutil`, with no internet access.
+
+## How To Run It
+
+SWE-sweep is a thin wrapper around **Harbor**, run through the maker's `sweep` command.
+
+- **Run guide** — [SWE-sweep README, Running an Evaluation](https://github.com/facebookresearch/swe-sweep): `sweep eval <task> <path/to/submission.diff>` grades a unified diff made against the task's base commit; the README also gives the raw `harbor run` command and `sweep info` for summaries.
+- **Leaderboard** — [swesweep.com](https://swesweep.com): public submissions were listed as coming soon.
+- **Paper** — [arXiv 2611.35250](https://arxiv.org/abs/2611.35250).

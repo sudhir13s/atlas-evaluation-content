@@ -103,7 +103,7 @@ tags:
 - instruction-following
 - formatting
 - deterministic
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2311.07911
   title: Instruction-Following Evaluation for Large Language Models (Zhou et al., 2023)
@@ -116,6 +116,9 @@ sources:
   trust: 0.9
 - url: https://github.com/google-research/google-research/tree/master/instruction_following_eval
   title: instruction_following_eval — official code (google-research)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/ifeval
+  title: EleutherAI lm-evaluation-harness — IFEval task
   trust: 0.9
 related:
 - benchmark/ifbench
@@ -153,3 +156,12 @@ From the public dataset on Hugging Face (key 1001, Apache 2.0): "I am planning a
 
 - **Instruction checked** — `punctuation:no_comma`.
 - **Verification** — code scans the response for any comma; one comma fails the prompt, however good the itinerary.
+
+## How To Run It
+
+IFEval runs via **instruction_following_eval**, the maker's reference evaluator in `google-research`.
+
+- **Run guide** — [instruction_following_eval README](https://github.com/google-research/google-research/tree/master/instruction_following_eval#how-to-run): provide a JSONL of prompts and model responses, then run `python3 -m instruction_following_eval.evaluation_main`.
+- **Task data** — [google/IFEval on Hugging Face](https://huggingface.co/datasets/google/IFEval): 541 Apache-2.0 prompts and instruction specs.
+- **Paper** — [arXiv:2311.07911](https://arxiv.org/abs/2311.07911).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/ifeval): third-party harness most labs use.

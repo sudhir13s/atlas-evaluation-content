@@ -169,3 +169,13 @@ From the public task `data-anonymization` (paraphrased from its instruction file
 - **Stay deterministic** for a given `--seed`, and within a `--max-memory` cap.
 
 The verifier then runs the tool and checks the output files; the run passes only if every check holds.
+
+## How To Run It
+
+Terminal-Bench runs on **Harbor**, the maker's evaluation framework.
+
+- **Run guide** — [Running Terminal-Bench with Harbor](https://harborframework.com/docs/running-tbench): install, oracle check, testing your own agent and model.
+- **Framework docs** — [Harbor documentation](https://harborframework.com/docs).
+- **Task data** — [Terminal-Bench on Harbor Hub](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench/latest), latest tagged release.
+- **Leaderboard** — [Harbor Hub leaderboard](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench/latest?tab=leaderboard&leaderboard=4-0-0).
+- **Versions** — [GitHub releases](https://github.com/harbor-framework/terminal-bench/releases), needed when you cite a score.

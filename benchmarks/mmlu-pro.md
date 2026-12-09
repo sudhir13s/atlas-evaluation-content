@@ -128,8 +128,11 @@ tags:
 - knowledge
 - multiple-choice
 - reasoning
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu_pro
+  title: lm-evaluation-harness mmlu_pro tasks
+  trust: 0.9
 - url: https://arxiv.org/abs/2406.01574
   title: 'MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark (Wang et al., 2024)'
   trust: 0.95
@@ -180,3 +183,12 @@ From the health category of the test split on the Hugging Face dataset card (MIT
 - **Question** — "Which of the following is the body cavity that contains the pituitary gland?"
 - **Ten options** — Ventral, Dorsal, Buccal, Thoracic, Pericardial, Abdominal, Spinal, Pelvic, Pleural, Cranial.
 - **Key** — **J (Cranial)**. With ten options, eliminating two or three obvious wrong answers still leaves a low guessing rate.
+
+## How To Run It
+
+The maker publishes the data and evaluation scripts for local models and for API endpoints.
+
+- **Run guide** — [TIGER-AI-Lab/MMLU-Pro README, "Evaluation"](https://github.com/TIGER-AI-Lab/MMLU-Pro): example scripts for local inference and API inference, plus an answer-extraction comparison.
+- **Task data** — [TIGER-Lab/MMLU-Pro on Hugging Face](https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro): validation and test splits (MIT).
+- **Paper** — [arXiv 2406.01574](https://arxiv.org/abs/2406.01574): method and the 5-shot chain-of-thought protocol.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mmlu_pro): third-party harness most labs use; a task per subject and an `mmlu_pro` group.

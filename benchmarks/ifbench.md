@@ -90,7 +90,7 @@ tags:
 - verifiable
 - constraints
 - chat
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2507.02833
   title: Generalizing Verifiable Instruction Following (Pyatkin et al., 2025)
@@ -144,3 +144,11 @@ From the public `IFBench_test` set on Hugging Face (ODC-BY-1.0): "Is it plausibl
 - **Verification** — code counts the numbers in the response; anything other than exactly two fails the prompt.
 
 Another constraint named in the paper: "Maintain a 2:1 ratio of declarative to interrogative sentences."
+
+## How To Run It
+
+IFBench runs via **allenai/IFBench**, the maker's Python package and evaluation script.
+
+- **Run guide** — [IFBench README](https://github.com/allenai/IFBench#how-to-run-the-evaluation): install `ifbench`, generate JSONL responses, and score with `uv run python -m run_eval`.
+- **Task data** — [allenai/IFBench_test on Hugging Face](https://huggingface.co/datasets/allenai/IFBench_test): 300 ODC-BY-1.0 test prompts (plus multi-turn and training splits in the same collection).
+- **Paper** — [arXiv:2507.02833](https://arxiv.org/abs/2507.02833).

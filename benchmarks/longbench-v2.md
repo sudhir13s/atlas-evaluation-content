@@ -98,7 +98,7 @@ tags:
 - long-context
 - reasoning
 - multiple-choice
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2412.15204
   title: 'LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks (Bai et al., 2024)'
@@ -109,11 +109,17 @@ sources:
 - url: https://aclanthology.org/2025.acl-long.183/
   title: LongBench v2 (ACL 2025)
   trust: 0.95
+- url: https://longbench2.github.io/
+  title: LongBench v2 — project site and leaderboard
+  trust: 0.9
 - url: https://huggingface.co/datasets/zai-org/LongBench-v2
   title: zai-org/LongBench-v2 dataset card (Hugging Face, Apache-2.0)
   trust: 0.9
 - url: https://github.com/THUDM/LongBench
   title: THUDM/LongBench repository
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/longbench2
+  title: EleutherAI lm-evaluation-harness — LongBench v2 task
   trust: 0.9
 related:
 - benchmark/aa-lcr
@@ -164,3 +170,13 @@ From the paper's Appendix B, a question style for **single-document QA over acad
 - **Real item shape** — such a question comes with a whole paper as context and four options, one correct.
 - **Why no full item here** — the appendix lists question styles without options, and full items carry contexts tens of thousands of words long.
 - **Scoring** — the model's chosen letter is compared with the key.
+
+## How To Run It
+
+LongBench v2 runs via **THUDM/LongBench**, the maker's evaluation scripts.
+
+- **Run guide** — [LongBench v2 evaluation steps](https://github.com/THUDM/LongBench#%EF%B8%8F-how-to-evaluate-on-longbench-v2): serve the model via vLLM, configure `config/`, and run `pred.py` (add `--cot` for chain-of-thought) and the scoring script.
+- **Task data** — [zai-org/LongBench-v2 on Hugging Face](https://huggingface.co/datasets/zai-org/LongBench-v2): 503 Apache-2.0 multiple-choice items.
+- **Leaderboard** — [longbench2.github.io](https://longbench2.github.io/): official results table.
+- **Paper** — [arXiv:2412.15204](https://arxiv.org/abs/2412.15204).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/longbench2): third-party harness most labs use.

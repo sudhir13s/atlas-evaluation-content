@@ -16,13 +16,44 @@ limitations: The dataset on Hugging Face is gated and the maintainers ask people
 citation: https://lastexam.ai/blog/hle-diamond
 openness: open
 openness_note: All 1,000 questions with answers are downloadable from the gated Hugging Face dataset under the MIT licence after accepting its conditions, and the maintainers ask that it not be re-shared.
+worked_examples:
+- task_type: Reasoning partition — discrete combinatorics
+  input: 'How many permutations of {1, 2, 3, 4, 5, 6} have no fixed points (derangements) and also contain at least one 3-cycle? Give your Explanation, Answer, and Confidence.'
+  success:
+    answer: 'Explanation: Count derangements of length 6 by cycle-type partitions whose parts are all >= 2: (6) has 120, (4,2) has 90, (3,3) has 40, (2,2,2) has 15 (total 265). Only type (3,3) contains a 3-cycle. Answer: 40 Confidence: 95%'
+    why: Enumerates all derangement cycle types without omitting or double-counting, so the LLM judge marks the exact integer answer 40 correct.
+  failure:
+    answer: 'Explanation: Pick a 3-cycle in C(6,3)*2 = 40 ways, then multiply by derangements of the remaining 3 elements (D_3 = 2) to get 80. Answer: 80 Confidence: 90%'
+    why: Double-counts every (3,3) permutation because either of the two 3-cycles could be chosen first; the judge marks 80 wrong against the exact key 40.
+  checks: Avoiding overcounting symmetric cycle structures in exact-answer combinatorics.
+  scoring: Accuracy in percent (correct answers / questions) on all 1,000 questions, plus accuracy on each partition (reasoning, knowledge), as pass@1.
+- task_type: Knowledge partition — specialist molecular biology
+  input: 'In mammalian nonsense-mediated mRNA decay (NMD), which exon-junction-complex-associated kinase directly phosphorylates UPF1 after premature termination codon recognition? Give your Explanation, Answer, and Confidence.'
+  success:
+    answer: 'Explanation: When a translating ribosome stalls at a premature stop upstream of an exon-junction complex, SMG1 (with SMG8/SMG9) is activated within the SURF complex and phosphorylates UPF1. Answer: SMG1 Confidence: 92%'
+    why: Names the exact kinase (SMG1) matching the unambiguous specialist key.
+  failure:
+    answer: 'Explanation: UPF2 and UPF3b bridge the exon-junction complex to UPF1 and trigger UPF1 phosphorylation during NMD activation. Answer: UPF2 Confidence: 85%'
+    why: Confuses an activating binding partner (UPF2) with the catalytic kinase (SMG1); the LLM judge scores the named entity wrong.
+  checks: Distinguishing exact mechanistic roles in deep domain-specific factual recall.
+  scoring: Accuracy in percent (correct answers / questions) on all 1,000 questions, plus accuracy on each partition (reasoning, knowledge), as pass@1.
+- task_type: Multimodal reasoning — physics circuit schematic (image + text)
+  input: 'A provided circuit diagram shows an ideal op-amp with negative feedback, an input resistor R1 = 2 kOhm, and a feedback network of R2 = 6 kOhm in parallel with C = 10 nF. What is the DC voltage gain? Give your Explanation, Answer, and Confidence.'
+  success:
+    answer: 'Explanation: At DC (omega = 0), the capacitor acts as an open circuit, leaving pure resistive inverting feedback with gain -R2/R1 = -6/2 = -3. Answer: -3 Confidence: 95%'
+    why: Reads the schematic topology and sign correctly and gives the exact DC gain -3.
+  failure:
+    answer: 'Explanation: With R1 = 2 kOhm and R2 = 6 kOhm in an op-amp feedback loop, gain magnitude is 1 + R2/R1 = 4. Answer: 4 Confidence: 88%'
+    why: Applies the non-inverting gain formula instead of the inverting topology shown in the diagram and drops the minus sign; judged incorrect.
+  checks: Grounding algebraic reasoning in visual circuit topology rather than defaulting to a generic gain formula.
+  scoring: Accuracy in percent (correct answers / questions) on all 1,000 questions, plus accuracy on each partition (reasoning, knowledge), as pass@1.
 tags:
 - frontier
 - expert-questions
 - multimodal
 - reasoning
 - knowledge
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://lastexam.ai/blog/hle-diamond
   title: Introducing HLE-Diamond (Humanity's Last Exam)
@@ -32,6 +63,15 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/cais/hle-diamond
   title: cais/hle-diamond — Hugging Face dataset card (gated, MIT)
+  trust: 0.9
+- url: https://github.com/centerforaisafety/hle
+  title: centerforaisafety/hle — official evaluation scripts
+  trust: 0.9
+- url: https://github.com/centerforaisafety/hle/blob/main/docs/evaluation-with-tools.md
+  title: HLE evaluation with tools guide
+  trust: 0.9
+- url: https://arxiv.org/abs/2501.14249
+  title: Humanity's Last Exam (arXiv:2501.14249)
   trust: 0.9
 - url: https://artificialanalysis.ai/methodology/intelligence-benchmarking
   title: Artificial Analysis Intelligence Benchmarking Methodology (HLE-Diamond)
@@ -77,3 +117,11 @@ No question is quoted here: the dataset is gated and the maintainers ask that it
 - **Each item** — an HLE-format question, optionally with an image, marked **reasoning** or **knowledge**.
 - **Answer** — the model returns an explanation, an answer and a confidence.
 - **Report** — the judge checks the answer; results give the overall rate and the rate for each partition.
+
+## How To Run It
+
+HLE-Diamond runs with **centerforaisafety/hle**, the maker's evaluation scripts (pass `--dataset cais/hle-diamond` to the HLE runner).
+
+- **Run guide** — [HLE Simple Evaluation](https://github.com/centerforaisafety/hle#simple-evaluation) and [tool-use settings guide](https://github.com/centerforaisafety/hle/blob/main/docs/evaluation-with-tools.md): run `hle_eval/run_model_predictions.py` then `hle_eval/run_judge_results.py`.
+- **Task data** — [cais/hle-diamond on Hugging Face](https://huggingface.co/datasets/cais/hle-diamond): gated MIT-licensed 1,000-question set (accept terms before downloading).
+- **Paper** — [arXiv:2501.14249](https://arxiv.org/abs/2501.14249) (original HLE paper) and the [HLE-Diamond release post](https://lastexam.ai/blog/hle-diamond).

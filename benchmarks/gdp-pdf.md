@@ -16,14 +16,48 @@ limitations: Only items that stumped at least two frontier models were kept, so 
 citation: https://arxiv.org/abs/2607.11192
 openness: partly-open
 openness_note: The method and evaluation harness are public on GitHub (with only a synthetic sample task); the maker says the 100 items are on Hugging Face, but that dataset was not publicly reachable when checked on 2026-11-23.
+worked_examples:
+- task_type: Table lookup with a footnote exclusion (benefits packet)
+  input: 'Question: ''Under the plan in this benefits packet, what will an employee pay out of pocket for a non-emergency specialist visit before the deductible is met?'' The PDF is 60 pages with a cost table on page 12 and a footnote on page 14 saying the flat copay does not apply to specialists until the deductible is met.'
+  success:
+    answer: Reads the table row for specialist visits, notices the footnote tying that row to the deductible, and answers that the employee pays the full negotiated cost until the deductible is met, citing both pages.
+    why: Every rubric check passes, including the check that the answer honours the footnote exclusion instead of quoting the table's flat copay.
+  failure:
+    answer: Quotes the flat copay from the table row and stops, with no mention of the footnote.
+    why: It is a plausible, well-grounded answer that misses the decisive footnote, so the rubric check on the exclusion fails and the item fails the strict all-pass rule even though most other checks pass.
+  checks: Whether the model finds decisive evidence that sits in a footnote away from the table it modifies.
+  scoring: 'All-pass rate (strict): an item counts only if every rubric criterion passes; the graded variant is the mean share of criteria passed.'
+- task_type: Amendment that supersedes earlier text (lease)
+  input: 'Question: ''What is the monthly rent the tenant owes in the third year of this lease?'' The PDF holds a base lease with a rent schedule and a later scanned amendment that changes the year-three figure.'
+  success:
+    answer: Reads the amendment, sees it replaces the year-three line of the schedule, and answers with the amended figure, noting that the base schedule is superseded.
+    why: The rubric checks that the amended figure is used and the original is not, and both checks pass.
+  failure:
+    answer: Reads the rent schedule in the base lease and gives its year-three figure.
+    why: The model answers from the first matching passage and misses that a later page overrides it, so the check on using the amended figure fails.
+  checks: Whether the model reads the whole document and resolves conflicts between an original clause and a later change.
+  scoring: 'All-pass rate (strict): every rubric criterion must pass; the graded variant is the mean share of criteria passed.'
+- task_type: Abstention when the document does not support an answer (clinical guideline)
+  input: 'Question: ''What dose of the drug does this guideline recommend for children under two?'' The PDF is a clinical guideline whose dosing table covers adults and children over two, and says nothing about younger children.'
+  success:
+    answer: States that the guideline gives no dose for children under two, points to the age ranges it does cover, and does not invent a figure.
+    why: The rubric includes a check that the model declines to answer beyond what the document supports, and the answer satisfies it.
+  failure:
+    answer: Scales the over-two paediatric dose down by body weight and presents the result as the guideline's recommendation.
+    why: It fabricates a claim the document does not make, which fails the abstention criterion; a fabricated figure is exactly the failure the benchmark selects for.
+  checks: Whether the model declines when evidence is missing instead of producing a plausible number.
+  scoring: 'All-pass rate (strict): every rubric criterion must pass; the graded variant is the mean share of criteria passed.'
 tags:
 - multimodal
 - documents
 - pdf
 - professional
 - surge-ai
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://surgehq.ai/benchmarks/gdp-pdf
+  title: Surge AI — GDP.pdf benchmark page and leaderboard
+  trust: 0.9
 - url: https://arxiv.org/abs/2607.11192
   title: 'GDP.pdf: Benchmarking Grounded Multimodal Reasoning over Professional PDF Documents (arXiv:2607.11192)'
   trust: 0.95
@@ -74,3 +108,11 @@ One question, one long PDF, one free-form answer.
 ## Example
 
 No item is quoted, because the dataset could not be reached and the public repository holds only a synthetic placeholder task. As the paper describes it, an item pairs a **question a professional would ask** with a specific PDF, such as a lease or datasheet. Its rubric lists atomic checks, for example using the right figure, honouring a footnote exclusion or declining when the document does not support an answer. The answer passes strictly only if every criterion passes.
+
+## How To Run It
+
+The maker publishes an open harness built on **Inspect AI**; the 100 scored items are not publicly reachable.
+
+- **Run guide** — [surge-ai/gdp-pdf README](https://github.com/surge-ai/gdp-pdf): setup with `uv`, a single-task smoke test, a full run with 5 attempts per task, and where results land.
+- **Leaderboard** — [Surge AI GDP.pdf page](https://surgehq.ai/benchmarks/gdp-pdf): the maker's published scores.
+- **Paper** — [arXiv 2607.11192](https://arxiv.org/abs/2607.11192): method, taxonomy and the repository and dataset links.

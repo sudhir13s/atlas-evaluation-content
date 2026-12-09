@@ -73,7 +73,7 @@ tags:
 - math
 - competition
 - reasoning
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://maa.org/maa-invitational-competitions/
   title: MAA Invitational Competitions (AIME description)
@@ -86,6 +86,12 @@ sources:
   trust: 0.95
 - url: https://matharena.ai/
   title: MathArena (AIME evaluations, four runs per problem)
+  trust: 0.9
+- url: https://github.com/eth-sri/matharena
+  title: eth-sri/matharena — official MathArena evaluation harness
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/aime
+  title: EleutherAI lm-evaluation-harness — AIME task
   trust: 0.9
 related:
 - benchmark/math
@@ -124,3 +130,13 @@ From the MathArena AIME 2025 dataset card (CC BY-NC-SA 4.0), Problem 1:
 
 - **Problem** — Find the sum of all integer bases b > 9 for which 17 in base b is a divisor of 97 in base b.
 - **Gold answer** — **70**. The model's final integer must equal 70 exactly; there is no partial credit for correct working.
+
+## How To Run It
+
+The Mathematical Association of America publishes competition problems with no official LLM runner; research labs commonly run AIME through **MathArena** or standard math harnesses.
+
+- **Run guide** — [eth-sri/matharena README](https://github.com/eth-sri/matharena): setup and commands for evaluating models on AIME 2025 and newer competitions.
+- **Task data** — [MathArena/aime_2025 on Hugging Face](https://huggingface.co/datasets/MathArena/aime_2025): 30 AIME 2025 problems and integer answers (CC BY-NC-SA 4.0).
+- **Leaderboard** — [MathArena](https://matharena.ai/): four-run mean accuracy across AIME 2025 and 2026.
+- **Paper** — [MathArena on arXiv](https://arxiv.org/abs/2505.23281): uncontaminated evaluation protocol and contamination checks.
+- **Common runner** — [lm-evaluation-harness AIME task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/aime): third-party harness most labs use.

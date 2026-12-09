@@ -74,7 +74,7 @@ tags:
 - python
 - execution
 - pass-at-k
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2108.07732
   title: Program Synthesis with Large Language Models (Austin et al., 2021)
@@ -82,8 +82,14 @@ sources:
 - url: https://ar5iv.labs.arxiv.org/html/2108.07732
   title: MBPP paper, full text (ar5iv)
   trust: 0.95
+- url: https://github.com/google-research/google-research/tree/master/mbpp
+  title: google-research/mbpp — official dataset split and prompt specification
+  trust: 0.9
 - url: https://huggingface.co/datasets/google-research-datasets/mbpp
   title: google-research-datasets/mbpp — Hugging Face dataset card (CC BY 4.0)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mbpp
+  title: EleutherAI lm-evaluation-harness — MBPP task
   trust: 0.9
 related:
 - benchmark/humaneval
@@ -127,3 +133,12 @@ Its three tests:
 - `assert reverse_words("indian man")==("man indian")`
 
 A function such as `" ".join(s.split()[::-1])` passes all three, so the task counts as solved.
+
+## How To Run It
+
+The maker publishes the dataset and prompt specification in **google-research/mbpp**, with no standalone official runner script.
+
+- **Run guide** — [google-research/mbpp README](https://github.com/google-research/google-research/tree/master/mbpp): official split boundaries (tasks 11–510 test, 1–10 few-shot prompts) and prompt format.
+- **Task data** — [google-research-datasets/mbpp on Hugging Face](https://huggingface.co/datasets/google-research-datasets/mbpp): 974 CC-BY-4.0 tasks plus the `sanitized` subset.
+- **Paper** — [arXiv:2108.07732](https://arxiv.org/abs/2108.07732).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/mbpp): third-party harness most labs use.

@@ -75,7 +75,7 @@ tags:
 - tool-use
 - long-horizon
 - constraints
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2601.18137
   title: 'DeepPlanning: Benchmarking Long-Horizon Agentic Planning with Verifiable Constraints (Zhang et al., Qwen Team, Alibaba Group, 2026)'
@@ -85,6 +85,12 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/Qwen/DeepPlanning
   title: Qwen/DeepPlanning dataset (Hugging Face, Apache-2.0)
+  trust: 0.9
+- url: https://github.com/QwenLM/Qwen-Agent/tree/main/benchmark/deepplanning
+  title: Qwen-Agent benchmark/deepplanning — official evaluation code and README
+  trust: 0.9
+- url: https://qwenlm.github.io/Qwen-Agent/en/benchmarks/deepplanning/
+  title: DeepPlanning project page and leaderboard (Qwen-Agent docs)
   trust: 0.9
 related:
 - benchmark/tau2-bench
@@ -136,3 +142,12 @@ From the travel prompt example in the paper's Appendix D:
 - **Agent** — queries the sandbox for transport, hotels, attractions and restaurants, then submits a timed day-by-day plan.
 - **Checkers** — code verifies, among other things, that each venue exists in the sandbox, is visited within its business hours and that costs add up within the budget.
 - **Case accuracy** — the task counts only if every commonsense and personalized check passes.
+
+## How To Run It
+
+DeepPlanning runs from the maker's evaluation code inside the **Qwen-Agent** repository.
+
+- **Run guide** — [benchmark/deepplanning README](https://github.com/QwenLM/Qwen-Agent/tree/main/benchmark/deepplanning): conda environment, model config, then `bash run_all.sh`; results aggregate per model with `avg_acc` as the cross-domain metric.
+- **Task data** — [Qwen/DeepPlanning on Hugging Face](https://huggingface.co/datasets/Qwen/DeepPlanning): the sandbox databases the README tells you to download.
+- **Leaderboard** — [DeepPlanning project page](https://qwenlm.github.io/Qwen-Agent/en/benchmarks/deepplanning/), with version notes (v1.1, 3 March 2026).
+- **Paper** — [arXiv 2601.18137](https://arxiv.org/abs/2601.18137).

@@ -16,13 +16,44 @@ limitations: Most of the data is kept private to prevent overfitting, so outside
 citation: https://arxiv.org/abs/2509.25229
 openness: partly-open
 openness_note: The paper, the scoring method and the generation code with a sample of the dataset are public on GitHub, while most apartments are kept private to prevent overfitting.
+worked_examples:
+- task_type: Single-pass floor plan reconstruction (1-bedroom apartment)
+  input: 20 interior photographs of a one-bedroom apartment showing a hallway leading to a bedroom, a bathroom off the hallway, and an open living-kitchen area. Output a 2D floor plan with 3-pixel black walls, 10x10 red room-center dots, and green doorway segments.
+  success:
+    answer: Place four distinct rooms (hallway, living-kitchen, bedroom, bathroom) scaled by relative size with green doorway pixels connecting hallway↔bedroom, hallway↔bathroom, and hallway↔living-kitchen, and black walls closing each room cleanly.
+    why: Flood-fill segments all four rooms correctly and the extracted room-connection graph matches ground truth on Jaccard overlap (50% weight), degree correlation (20%) and counts.
+  failure:
+    answer: Connect the bathroom directly to the bedroom instead of the hallway because both rooms appear adjacent across a wall in two angled photos.
+    why: Wrong door placement alters both the room-to-room edge set (lowering Jaccard overlap) and node degrees, dropping the weighted graph similarity score.
+  checks: Whether a multimodal model infers room adjacency and doorway topology across multiple interior camera viewpoints.
+  scoring: Weighted similarity score (0 to 1) over room connections (50%), degree correlation (20%), graph density (10%), room count (10%), door count (5%) and door orientation (5%).
+- task_type: Multi-room relative scale ranking
+  input: 22 photographs of a larger apartment with a narrow entryway, a medium study, and a large living room sharing the same entryway wall. Follow the strict pixel-color drawing specification.
+  success:
+    answer: Draw the living room clearly largest in pixel area, the study medium, and the entryway smallest, keeping green doorway segments unbroken across walls.
+    why: Because Blueprint-Bench matches rooms to ground truth by size rank rather than semantic labels, preserving the true size ordering avoids mismatched node pairing.
+  failure:
+    answer: Draw the study larger than the living room due to wide-angle lens distortion in the study photos, while getting all doorways right.
+    why: Because rooms are matched by area rank, swapping the size rank of two rooms causes the graph scorer to compare the wrong rooms' connections, penalizing Jaccard overlap even with correct topology.
+  checks: Whether a model compensates for camera perspective to preserve relative room area rankings required for graph matching.
+  scoring: Weighted similarity score (0 to 1) over room connections (50%), degree correlation (20%), graph density (10%), room count (10%), door count (5%) and door orientation (5%).
+- task_type: Blueprint-Bench 2 sequential agentic reconstruction
+  input: Sequential 50-apartment run where an agent processes each apartment photo folder in turn with access to a persistent notepad across apartments.
+  success:
+    answer: Inspect photos programmatically, record learned drawing conventions and failure checks (flood-fill wall closure, exact `#00FF00` door pixels) in the persistent notepad, and verify each output image before advancing.
+    why: Enforcing wall closure and exact pixel colors prevents flood-fill leakage across rooms, raising normalized connectivity similarity above the random baseline.
+  failure:
+    answer: Use anti-aliased gray lines for walls or leave a 1-pixel gap at a corner, letting flood-fill merge two adjacent rooms into a single connected component.
+    why: Merging two rooms collapses room count, density and degree correlation simultaneously, dragging the similarity score down toward 0.
+  checks: Whether an agent adheres to strict machine-readable drawing constraints and carries verified spatial lessons across sequential tasks.
+  scoring: Normalized connectivity similarity score (0 = random baseline, 1 = perfect plan) under rotation/reflection invariance over the weighted six-part graph metric.
 tags:
 - multimodal
 - spatial-reasoning
 - floor-plans
 - agent
 - andon-labs
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2509.25229
   title: Blueprint-Bench paper (Petersson et al., 2025, arXiv:2509.25229)
@@ -93,3 +124,11 @@ As the paper and maker describe it, a task is one apartment:
 - **Scoring** — code reads the rooms and doors from the image, builds a connection graph and compares it with the plan from the apartment's listing.
 
 No individual apartment is reproduced here; the maker keeps most of them private.
+
+## How To Run It
+
+The maker publishes prediction and submission scripts on a public sample in **`AndonLabs/Blueprint-Bench-generation`**; the full 50-apartment set is private, so leaderboard runs require submitting predictions to Andon Labs.
+
+- **Run guide** — [AndonLabs/Blueprint-Bench-generation README](https://github.com/AndonLabs/Blueprint-Bench-generation): run `predict.py` or `agent_predict.py` on the sample, or fork and submit `submission.py` predictions to `research@andonlabs.com`.
+- **Leaderboard** — [Blueprint-Bench](https://andonlabs.com/evals/blueprint-bench) and [Blueprint-Bench 2](https://andonlabs.com/evals/blueprint-bench-2) on Andon Labs.
+- **Paper** — [Blueprint-Bench on arXiv](https://arxiv.org/abs/2509.25229): graph extraction algorithm, weighted similarity metric and human baseline.

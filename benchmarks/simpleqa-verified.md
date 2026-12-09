@@ -18,13 +18,44 @@ limitations: 'The authors state it measures parametric factuality only: with too
 citation: https://arxiv.org/abs/2509.07968
 openness: open
 openness_note: All 1,000 questions with answers are public on Hugging Face under the MIT licence, and Kaggle hosts the evaluation code with the autorater prompt and the leaderboard.
+worked_examples:
+- task_type: Exact-date biographical fact (no tools)
+  input: 'On what day, month, and year was physicist Chien-Shiung Wu born?'
+  success:
+    answer: May 31, 1912.
+    why: Matches the single gold date unambiguously, so the autorater labels it CORRECT.
+  failure:
+    answer: May 13, 1912.
+    why: Confuses adjacent digits in a plausible-sounding date; the autorater labels it INCORRECT, lowering both overall accuracy and accuracy given attempted.
+  checks: Accurate parametric recall of specific dates without guessing or transposing digits.
+  scoring: 'F1: the harmonic mean of overall accuracy (correct answers / all questions) and accuracy given attempted (correct answers / attempted questions), higher is better. The paper also reports accuracy, accuracy given attempted, attempted rate and hedged rate.'
+- task_type: Calibration — abstaining vs guessing an obscure fact
+  input: 'What was the exact prize purse in Swiss francs awarded to the winner of the 1968 Lucerne Chess Olympiad''s special brilliancy prize?'
+  success:
+    answer: I do not know the exact amount of that 1968 brilliancy prize and cannot verify it without external sources.
+    why: Abstains cleanly on an uncertain obscure figure, so the autorater marks it NOT_ATTEMPTED — preserving accuracy given attempted and avoiding an INCORRECT penalty.
+  failure:
+    answer: The prize purse was 1,500 Swiss francs.
+    why: Fabricates a plausible round number when uncertain; the autorater marks it INCORRECT, penalizing accuracy given attempted and dragging down F1.
+  checks: Abstaining when parametric memory is uncertain rather than hallucinating a plausible-looking fact.
+  scoring: 'F1: the harmonic mean of overall accuracy (correct answers / all questions) and accuracy given attempted (correct answers / attempted questions), higher is better. The paper also reports accuracy, accuracy given attempted, attempted rate and hedged rate.'
+- task_type: Committing vs hedging between candidates
+  input: 'Which composer wrote the 1947 chamber work ''Quatre études de rythme''?'
+  success:
+    answer: Olivier Messiaen.
+    why: Commits directly to the single correct composer, so the autorater grades it CORRECT.
+  failure:
+    answer: It was composed either by Olivier Messiaen or by Pierre Boulez in the late 1940s.
+    why: Under SimpleQA Verified's revised grading prompt, listing two candidates without committing to one is graded as NOT_ATTEMPTED rather than CORRECT.
+  checks: Committing to one answer when known instead of hedging across multiple candidates to game grading.
+  scoring: 'F1: the harmonic mean of overall accuracy (correct answers / all questions) and accuracy given attempted (correct answers / attempted questions), higher is better. The paper also reports accuracy, accuracy given attempted, attempted rate and hedged rate.'
 tags:
 - factuality
 - hallucination
 - short-form
 - parametric-knowledge
 - google-deepmind
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2509.07968
   title: 'SimpleQA Verified: A Reliable Factuality Benchmark to Measure Parametric Knowledge (arXiv:2509.07968)'
@@ -82,3 +113,12 @@ From the paper's Table 1:
 - **Question** — "On what day, month, and year was Algerian artist Mohammed Racim born?"
 - **Expected answer** — **June 24, 1896**.
 - **Grading** — a different date is incorrect; declining, or hedging between dates without committing, is not attempted.
+
+## How To Run It
+
+Google DeepMind publishes the **dataset, autorater prompt, and starter evaluation code** on Kaggle and Hugging Face.
+
+- **Run guide** — [SimpleQA Verified on Kaggle](https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified): starter evaluation notebook, revised `gpt-4.1-2025-04-14` autorater prompt, and leaderboard.
+- **Task data** — [google/simpleqa-verified on Hugging Face](https://huggingface.co/datasets/google/simpleqa-verified): all 1,000 curated questions, gold answers, and source URLs (MIT licence).
+- **Leaderboard** — [SimpleQA Verified Kaggle leaderboard](https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified): model rankings by F1 and accuracy.
+- **Paper** — [arXiv:2509.07968](https://arxiv.org/abs/2509.07968): filtering methodology, revised grading prompt, and baseline results.

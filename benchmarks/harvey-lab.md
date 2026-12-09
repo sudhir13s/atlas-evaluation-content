@@ -16,19 +16,59 @@ limitations: All-pass grading is strict, so most partial work scores zero. The t
 citation: https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark
 openness: open
 openness_note: The tasks (instructions, documents, rubrics) and the grading harness are published on GitHub under the MIT licence; only third-party variants such as Artificial Analysis' 120-task set are private.
+worked_examples:
+- task_type: M&A change-of-control diligence memo
+  input: 'Workspace contains eight vendor contracts, a 10-K, and corporate bylaws for a fictional $458M acquisition. Instruction: ''Review the data room, identify all change-of-control triggers, compute aggregate financial exposure, and draft a Board memo with next steps.'''
+  success:
+    answer: Inspects every contract in the workspace, identifies all nine change-of-control clauses (including an exclusive licence converting to non-exclusive), sums the dollar exposure accurately, and writes a structured memo covering every rubric criterion.
+    why: Every binary criterion in the matter's expert rubric passes, so the task receives full credit under all-pass scoring.
+  failure:
+    answer: Identifies eight of the nine change-of-control clauses, computes exposure accurately for those eight, and delivers a polished Board memo — missing one termination-fee clause tucked into an ancillary amendment.
+    why: Under all-pass grading, missing even one rubric criterion gives zero credit for the entire task — catching most issues is not enough in high-stakes legal review.
+  checks: Exhaustive multi-document diligence without overlooking nested amendments or single rubric items.
+  scoring: All-pass rate = tasks where every rubric criterion passes / tasks.
+- task_type: Commercial contract liability & indemnity audit
+  input: 'Workspace holds a master services agreement, three statements of work, and client redline policies. Instruction: ''Flag every deviation from the client''s uncapped-IP-indemnity and 12-month fee-cap rules, and produce a redline summary.'''
+  success:
+    answer: Cross-references the MSA and all three SOWs against the policy file, flags the SOW-2 carve-out that caps IP indemnity, cites exact section numbers, and proposes compliant fallback language.
+    why: Satisfies every substantive and citation criterion in the rubric without fabricating contract terms.
+  failure:
+    answer: Flags the main MSA cap accurately and cites the policy rule, but assumes the SOWs inherit the MSA terms without checking SOW-2's overriding clause, or invents a non-existent section number.
+    why: Skipping an overriding SOW or misquoting a clause fails the corresponding rubric criterion (and triggers a material-hallucination failure in variants that gate on hallucinations), scoring 0.
+  checks: Cross-checking order-of-precedence clauses across related agreements and citing only verified text.
+  scoring: All-pass rate = tasks where every rubric criterion passes / tasks.
+- task_type: Regulatory & contracting compliance deliverable (.docx)
+  input: 'Workspace includes draft employment agreements across three jurisdictions and statutory checklists. Instruction: ''Identify non-compliant notice and non-compete provisions per jurisdiction and output a corrected summary table in deliverable.docx.'''
+  success:
+    answer: Evaluates each jurisdiction against its statutory rule, distinguishes enforceable from void non-compete clauses, and writes a properly formatted `.docx` deliverable containing every required jurisdiction and fix.
+    why: Both the substantive legal checks and the deliverable-format checks pass all rubric criteria.
+  failure:
+    answer: Applies one jurisdiction's non-compete ban uniformly across all three agreements and writes the analysis only to stdout instead of `deliverable.docx`.
+    why: Jurisdiction conflation fails substantive criteria and omitting the `.docx` deliverable fails output checks — yielding 0 under all-pass scoring.
+  checks: Applying jurisdiction-specific rules accurately and producing the exact requested file deliverable.
+  scoring: All-pass rate = tasks where every rubric criterion passes / tasks.
 tags:
 - agent
 - legal
 - rubric
 - all-pass
 - open-source
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark
   title: Introducing Harvey's Legal Agent Benchmark (Harvey, 2026-05-06)
   trust: 0.95
 - url: https://github.com/harveyai/harvey-labs
   title: harveyai/harvey-labs — dataset and harness (MIT)
+  trust: 0.9
+- url: https://github.com/harveyai/harvey-labs/blob/main/docs/tutorial.md
+  title: Harvey LAB tutorial — end-to-end run guide
+  trust: 0.9
+- url: https://github.com/harveyai/harvey-labs/blob/main/docs/eval-strategies.md
+  title: Harvey LAB evaluation methodology
+  trust: 0.9
+- url: https://github.com/harveyai/harvey-labs/releases
+  title: Harvey LAB releases
   trust: 0.9
 - url: https://artificialanalysis.ai/methodology/intelligence-benchmarking
   title: Artificial Analysis Intelligence Benchmarking Methodology (Harvey LAB-AA v1.1)
@@ -85,3 +125,12 @@ From Harvey's announcement, a **change-of-control task**:
 - **Rubric** — 57 binary criteria over nine planted issues, for example that a licence turns from exclusive to non-exclusive after a change of control, and that the memo calculates aggregate financial exposure.
 
 Under all-pass grading, a memo that catches eight issues but misses the ninth still fails.
+
+## How To Run It
+
+Harvey LAB runs on **lab_core**, the maker's open-source execution and grading harness.
+
+- **Run guide** — [Harvey LAB tutorial](https://github.com/harveyai/harvey-labs/blob/main/docs/tutorial.md): full walkthrough from setup and task inspection to running an agent, scoring, and inspecting reports.
+- **Framework docs** — [Evaluation methodology](https://github.com/harveyai/harvey-labs/blob/main/docs/eval-strategies.md): all-pass rubric scoring, LLM judge settings, and library usage in the [harvey-labs README](https://github.com/harveyai/harvey-labs#use-as-a-library).
+- **Task data** — [harveyai/harvey-labs](https://github.com/harveyai/harvey-labs): MIT-licensed task instructions, document workspaces, and rubrics.
+- **Versions** — [GitHub releases](https://github.com/harveyai/harvey-labs/releases): cite the release tag or commit evaluated because task counts evolve across releases.

@@ -74,7 +74,7 @@ tags:
 - competitive-programming
 - olympiad
 - pass-at-1
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2506.16395
   title: 'OJBench: A Competition Level Code Benchmark For Large Language Models (Wang et al., 2025)'
@@ -87,6 +87,9 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/He-Ren/OJBench_testdata
   title: He-Ren/OJBench_testdata — Hugging Face dataset (CC BY 4.0)
+  trust: 0.9
+- url: https://he-ren.github.io/OJBench-Leaderboard/
+  title: OJBench Leaderboard — overall pass@k and per-difficulty pass rates
   trust: 0.9
 related:
 - benchmark/livecodebench
@@ -123,3 +126,12 @@ The model receives a problem statement in Markdown and returns a complete progra
 ## Example
 
 No problem statement is quoted here: neither the paper nor the repository shows one as text, and the dataset has no preview. As the paper describes it, the model reads an NOI or ICPC statement in Markdown, writes a program in Python or C++, and the judge runs it on the organisers' test cases; it counts as solved only if every case passes.
+
+## How To Run It
+
+OJBench runs on the makers' **DMOJ-backed Python judging package** (`ojbench`).
+
+- **Run guide** — [OJBench installation and usage](https://github.com/He-Ren/OJBench#readme): prerequisites (`g++` 17+ and `pypy3`), DMOJ `judge-server` setup, `ojbench.init()`, and `ojbench.judge_jsonl()`.
+- **Task data** — [He-Ren/OJBench_testdata on Hugging Face](https://huggingface.co/datasets/He-Ren/OJBench_testdata): 232 NOI and ICPC problems, `prompts/full.jsonl`, and organiser test cases (CC BY 4.0).
+- **Leaderboard** — [OJBench Leaderboard](https://he-ren.github.io/OJBench-Leaderboard/): overall pass@k and per-difficulty pass rates.
+- **Paper** — [arXiv:2506.16395](https://arxiv.org/abs/2506.16395): benchmark design, 37-model evaluation, and pass@1/pass@8 protocol.

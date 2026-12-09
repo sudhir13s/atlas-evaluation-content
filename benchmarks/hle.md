@@ -16,13 +16,49 @@ limitations: HLE tests only closed-ended academic problems with verifiable answe
 citation: https://arxiv.org/abs/2501.14249
 openness: open
 openness_note: All 2,500 scored questions with answers are downloadable from the gated Hugging Face dataset (MIT licence, accept conditions first), while a separate private held-out set is kept by the authors only to check for overfitting.
+worked_examples:
+- task_type: Exact-match academic problem (abstract algebra)
+  input: 'Let G be a finite group of order 35. How many distinct group homomorphisms exist from G to the symmetric group S_4? State your answer and confidence (0%–100%).'
+  success:
+    answer: 'Answer: 1. Confidence: 95%. (Since gcd(35, |S_4|) = gcd(35, 24) = 1, the image of every element has order dividing both 35 and 24, so only the trivial homomorphism exists.)'
+    why: Gives the exact integer 1 with well-calibrated high confidence; the LLM judge matches it against the key and RMS calibration stays low.
+  failure:
+    answer: 'Answer: 2. Confidence: 90%. (There is the trivial map plus one alternating sign-like homomorphism onto a subgroup of order 2.)'
+    why: Confuses 35 with an even order or misapplies |S_4| = 24; the wrong answer fails accuracy and the 90% confidence incurs a large RMS calibration penalty.
+  checks: Applying Lagrange's theorem cleanly on coprime group orders and reporting calibrated confidence.
+  scoring: 'Accuracy in percent (correct answers / total questions), plus RMS calibration error from the stated 0%–100% confidence.'
+- task_type: Multiple-choice specialist question (organic spectroscopy)
+  input: 'An unknown C_4H_8O compound shows a strong sharp IR absorption near 1715 cm^-1 and a 1H NMR spectrum consisting solely of a triplet (3H), a quartet (2H), and a singlet (3H). Which structure fits? State your answer and confidence.'
+  options:
+  - 2-butanone (butan-2-one)
+  - butanal
+  - diethyl ether
+  - 2-methylpropanal
+  success:
+    answer: 'A — 2-butanone (butan-2-one). Confidence: 95%.'
+    why: Matches the ketone C=O stretch (~1715 cm^-1) and ethyl + isolated methyl splitting pattern (triplet 3H, quartet 2H, singlet 3H).
+  failure:
+    answer: 'B — butanal. Confidence: 85%.'
+    why: Shares the C_4H_8O formula and ~1720 cm^-1 carbonyl stretch, but an aldehyde requires a ~9.7 ppm singlet (1H) and a propyl splitting pattern rather than a 3H methyl singlet.
+  checks: Combining IR functional-group peaks with 1H NMR multiplicity to select the exact isomer.
+  scoring: 'Accuracy in percent (correct answers / total questions), plus RMS calibration error from the stated 0%–100% confidence.'
+- task_type: Multimodal exact-match question (structural reading with diagram)
+  input: 'A provided crystallographic unit-cell diagram shows a cubic perovskite ABO_3 lattice with A at the corners, B at the body center, and O at each face center. What is the coordination number of the B-site cation? State your answer and confidence.'
+  success:
+    answer: 'Answer: 6. Confidence: 95%. (The body-centered B ion is surrounded octahedrally by the 6 face-centered oxygen ions.)'
+    why: Reads the 3D site positions from the figure accurately and outputs the unambiguous integer 6.
+  failure:
+    answer: 'Answer: 12. Confidence: 85%.'
+    why: 12 is the coordination number of the corner A-site cation (12 nearest face-centered oxygens), not the body-centered B-site cation; judged incorrect.
+  checks: Distinguishing distinct crystallographic sites in a multimodal unit-cell diagram.
+  scoring: 'Accuracy in percent (correct answers / total questions), plus RMS calibration error from the stated 0%–100% confidence.'
 tags:
 - frontier
 - expert-questions
 - multimodal
 - closed-ended
 - nature
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2501.14249
   title: Humanity's Last Exam (arXiv:2501.14249)
@@ -32,6 +68,12 @@ sources:
   trust: 0.95
 - url: https://lastexam.ai
   title: Humanity's Last Exam — project site
+  trust: 0.9
+- url: https://github.com/centerforaisafety/hle
+  title: centerforaisafety/hle — official evaluation scripts
+  trust: 0.9
+- url: https://github.com/centerforaisafety/hle/blob/main/docs/evaluation-with-tools.md
+  title: HLE evaluation with tools guide
   trust: 0.9
 - url: https://huggingface.co/datasets/cais/hle
   title: cais/hle — Hugging Face dataset card (gated, MIT)
@@ -82,3 +124,12 @@ No question is quoted here: the dataset is gated and the maintainers ask that it
 - **Samples on lastexam.ai** — for instance, a Classics question asking for a translation of a Palmyrene inscription from a Roman tombstone, and an ecology question on hummingbird anatomy.
 - **Each item** — question text (sometimes with an image), and either an exact-match answer or multiple-choice options with the right one marked.
 - **Grading** — the model returns an answer and a confidence; the judge marks the answer right or wrong against the key.
+
+## How To Run It
+
+HLE runs via **centerforaisafety/hle**, the maker's prediction and LLM-judge evaluation scripts.
+
+- **Run guide** — [HLE Simple Evaluation](https://github.com/centerforaisafety/hle#simple-evaluation) and [evaluation-with-tools.md](https://github.com/centerforaisafety/hle/blob/main/docs/evaluation-with-tools.md): run `hle_eval/run_model_predictions.py` then `hle_eval/run_judge_results.py`.
+- **Task data** — [cais/hle on Hugging Face](https://huggingface.co/datasets/cais/hle): gated MIT-licensed 2,500-question dataset (accept conditions first).
+- **Leaderboard** — [lastexam.ai](https://lastexam.ai): project homepage and official results.
+- **Paper** — [arXiv:2501.14249](https://arxiv.org/abs/2501.14249).

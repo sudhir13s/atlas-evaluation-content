@@ -75,7 +75,7 @@ tags:
 - multi-turn
 - interactive
 - real-world
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2509.26490
   title: 'VitaBench: Benchmarking LLM Agents with Versatile Interactive Tasks in Real-world Applications (He et al., 2025)'
@@ -140,3 +140,12 @@ From the paper's Appendix C, a full example trajectory. One simulated-user turn 
 > "We have 6 people total, and we want to book a table for 12 noon on the 27th."
 
 The agent must use the scenario tools to act on such requests, asking for any missing details. The evaluator then checks the whole trajectory against the task's rubric items, and the task succeeds only if all are met.
+
+## How To Run It
+
+VitaBench runs on the maker's own **`vita` command-line tool**, installed from the Meituan LongCat repository.
+
+- **Run guide** — [VitaBench README, Quick Start](https://github.com/meituan-longcat/vitabench): install, set model configurations, run `vita run`, re-evaluate and view results.
+- **Task data** — [meituan-longcat/VitaBench on Hugging Face](https://huggingface.co/datasets/meituan-longcat/VitaBench).
+- **Leaderboard** — [VitaBench project page](https://vitabench.github.io/#Leaderboard).
+- **Paper** — [VitaBench (arXiv 2509.26490)](https://arxiv.org/abs/2509.26490).

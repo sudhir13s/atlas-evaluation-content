@@ -18,6 +18,37 @@ limitations: 'Every task counts equally in Mean (Task), so task types with many 
 citation: https://arxiv.org/abs/2502.13595
 openness: open
 openness_note: The task list, the scoring code (the Apache-2.0 mteb package) and every submitted result (the CC0 embeddings-benchmark/results repository) are public, and the task datasets are public on the Hugging Face Hub under their own licences.
+worked_examples:
+- task_type: Retrieval (main score nDCG@10)
+  input: 'Query: ''why does the moon cause two high tides a day''. The corpus holds one passage on gravitational pull and the Earth''s bulge on both sides, and another passage about tide tables that repeats the words ''moon'', ''high'' and ''tide'' many times.'
+  success:
+    answer: Embeds the query so the gravity passage has the highest cosine similarity and ranks it first in the top 10.
+    why: The relevant passage sits at the top of the ranking, so normalized discounted cumulative gain (nDCG@10) is at or near 1 for this query.
+  failure:
+    answer: Ranks the keyword-heavy tide-table passage first and the gravity passage fifth.
+    why: The model matched surface words rather than meaning; the relevant passage is discounted by its lower rank, which lowers nDCG@10.
+  checks: Whether embeddings capture the meaning of a question rather than word overlap with the answer.
+  scoring: 'Mean (Task): the mean of 41 task main scores, a fraction from 0 to 1; this item feeds a retrieval task whose main score is nDCG@10.'
+- task_type: Semantic similarity (main score Spearman correlation)
+  input: 'Sentence pairs rated by people from 0 to 5: ''A man is playing a guitar.'' with ''A person strums an acoustic guitar.'' (rated high), and ''A man is playing a guitar.'' with ''A man is playing a piano.'' (rated lower).'
+  success:
+    answer: Gives the guitar paraphrase pair a higher cosine similarity than the guitar and piano pair, and keeps that ordering across all pairs.
+    why: The ordering of the model's similarities matches the ordering of the human ratings, so the Spearman correlation is high.
+  failure:
+    answer: Scores the guitar and piano pair higher because the two sentences share most of their words.
+    why: Word overlap outweighs meaning, so the ranking disagrees with the human ratings and the Spearman correlation drops.
+  checks: Whether cosine similarity between vectors tracks human judgments of sentence meaning.
+  scoring: Mean (Task); for this task type the main score is the Spearman correlation between cosine similarity and the human ratings.
+- task_type: Classification (main score accuracy)
+  input: Short customer messages labelled with one of many banking intents, such as 'my card has not arrived yet' versus 'how long will my card take to arrive'. MTEB trains a logistic regression classifier on the model's vectors and tests it on held-out messages.
+  success:
+    answer: Produces vectors that keep neighbouring intents apart, so the classifier labels both messages correctly.
+    why: The classifier is only as good as the vectors; separable intents give high accuracy.
+  failure:
+    answer: Maps both messages to nearly the same vector because they are about card delivery, and the classifier confuses the two intents.
+    why: Fine-grained intents collapse together, so held-out accuracy falls.
+  checks: Whether vectors keep enough detail for a simple classifier to separate close categories.
+  scoring: Mean (Task); for this task type the main score is accuracy of the logistic regression classifier.
 tags:
 - embeddings
 - retrieval
@@ -26,7 +57,7 @@ tags:
 - classification
 - english
 - mteb
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2502.13595
   title: 'MMTEB: Massive Multilingual Text Embedding Benchmark (Enevoldsen et al., 2025)'
@@ -54,6 +85,18 @@ sources:
   trust: 0.95
 - url: https://datasets-server.huggingface.co/rows?dataset=mteb/stsbenchmark-sts&config=default&split=test&offset=0&length=1
   title: STSBenchmark test split, first row (mteb/stsbenchmark-sts)
+  trust: 0.9
+- url: https://docs.mteb.org/get_started/usage/running_the_evaluation/
+  title: 'MTEB docs: running the evaluation'
+  trust: 0.9
+- url: https://docs.mteb.org/contributing/submitting_results/
+  title: 'MTEB docs: submitting results'
+  trust: 0.9
+- url: https://leaderboard.mteb.org/
+  title: MTEB leaderboard
+  trust: 0.9
+- url: https://docs.mteb.org/get_started/usage/selecting_tasks/
+  title: 'MTEB docs: selecting benchmarks and tasks'
   trust: 0.9
 related:
 - benchmark/mteb-multilingual-v2
@@ -98,3 +141,12 @@ From the STSBenchmark test split on Hugging Face (`mteb/stsbenchmark-sts`), firs
 - **Pair** — "A girl is styling her hair." and "A girl is brushing her hair."
 - **Human rating** — 2.5 on a scale of 0 to 5.
 - **Scoring** — the model's cosine similarity for every pair is compared with the human ratings by Spearman correlation.
+
+## How To Run It
+
+MTEB runs on the maker's open-source **`mteb` Python package**.
+
+- **Run guide** — [Running the evaluation](https://docs.mteb.org/get_started/usage/running_the_evaluation/): pass a model and tasks to `mteb.evaluate`.
+- **Framework docs** — [Selecting benchmarks and tasks](https://docs.mteb.org/get_started/usage/selecting_tasks/): the page shows `get_benchmark("MTEB(eng, v2)")` for loading this benchmark.
+- **Leaderboard** — [MTEB leaderboard](https://leaderboard.mteb.org/); results reach it through [Submitting results](https://docs.mteb.org/contributing/submitting_results/).
+- **Paper** — [MMTEB, arXiv 2502.13595](https://arxiv.org/abs/2502.13595): how MTEB(eng, v2) was built.

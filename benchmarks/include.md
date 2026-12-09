@@ -100,7 +100,7 @@ tags:
 - regional
 - multiple-choice
 - culture
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2411.19799
   title: 'INCLUDE: Evaluating Multilingual Language Understanding with Regional Knowledge (Romanou et al., 2024)'
@@ -110,6 +110,12 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/CohereLabs/include-base-44
   title: CohereLabs/include-base-44 — Datasets at Hugging Face
+  trust: 0.9
+- url: https://huggingface.co/datasets/CohereLabs/include-lite-44
+  title: CohereLabs/include-lite-44 — Datasets at Hugging Face
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/include
+  title: EleutherAI lm-evaluation-harness — INCLUDE task
   trust: 0.9
 related:
 - benchmark/nova-63
@@ -154,3 +160,11 @@ From the Albanian subset on the Hugging Face dataset card for INCLUDE-base (Apac
 - **Question** — "Si është krijuar Unioni Europian?" (How was the European Union created?)
 - **Options** — A: Me ndërmjetësim (through mediation), B: Me zgjedhje demokratike (through democratic elections), C: Me anë të evoluimit (through evolution), D: Me anë të revolucionit (through revolution).
 - **Key** — answer index 2, i.e. **C**. The key comes from the source exam; "region implicit" means the expected answer may depend on how that region teaches the topic.
+
+## How To Run It
+
+The maker publishes the datasets and prompt methodology, with no single official runner repository.
+
+- **Task data** — [CohereLabs/include-base-44 on Hugging Face](https://huggingface.co/datasets/CohereLabs/include-base-44) and [include-lite-44](https://huggingface.co/datasets/CohereLabs/include-lite-44): Apache-2.0 datasets across 44 languages.
+- **Paper** — [arXiv:2411.19799](https://arxiv.org/abs/2411.19799).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/include): third-party harness most labs use.

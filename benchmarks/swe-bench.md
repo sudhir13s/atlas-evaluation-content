@@ -75,7 +75,7 @@ tags:
 - real-world
 - patch
 - execution
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2310.06770
   title: 'SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (Jimenez et al., 2023)'
@@ -97,6 +97,15 @@ sources:
   trust: 0.9
 - url: https://www.swebench.com/
   title: SWE-bench leaderboards (Verified 500, Lite 300 instances)
+  trust: 0.9
+- url: https://github.com/SWE-bench/SWE-bench/blob/main/docs/guides/evaluation.md
+  title: SWE-bench evaluation guide (SWE-bench/SWE-bench)
+  trust: 0.9
+- url: https://swebench.com/SWE-bench/
+  title: SWE-bench documentation
+  trust: 0.9
+- url: https://www.swebench.com/submit.html
+  title: SWE-bench leaderboard submission page
   trust: 0.9
 related:
 - benchmark/humaneval
@@ -145,3 +154,13 @@ From the test split on the Hugging Face dataset, instance **astropy__astropy-116
 - **Fail-to-pass test** — `test_non_convergence_warning`, plus 27 pass-to-pass tests.
 
 A patch that resolves the issue must make that test pass without breaking any of the 27.
+
+## How To Run It
+
+SWE-bench runs on **the maker's Docker-based evaluation harness** (the `swebench` command).
+
+- **Run guide** — [Evaluation guide](https://github.com/SWE-bench/SWE-bench/blob/main/docs/guides/evaluation.md): grade a file of model patches by running each repository's tests in Docker.
+- **Framework docs** — [SWE-bench documentation](https://swebench.com/SWE-bench/).
+- **Task data** — [princeton-nlp/SWE-bench on Hugging Face](https://huggingface.co/datasets/princeton-nlp/SWE-bench).
+- **Leaderboard** — [swebench.com](https://www.swebench.com/): tabs for Verified, Multimodal, Multilingual, Lite and Full; the [submission page](https://www.swebench.com/submit.html) points to the SWE-bench/experiments repository.
+- **Paper** — [arXiv 2310.06770](https://arxiv.org/abs/2310.06770).

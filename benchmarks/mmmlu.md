@@ -99,7 +99,7 @@ tags:
 - knowledge
 - multiple-choice
 - translation
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://huggingface.co/datasets/openai/MMMLU
   title: openai/MMMLU — Datasets at Hugging Face
@@ -149,3 +149,10 @@ From the first row shown on the Hugging Face dataset card (abstract algebra, in 
 - **Question** — "أوجد درجة امتداد الحقل المحدد Q(sqrt(2)، sqrt(3)، sqrt(18)) على Q." (Find the degree of the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q.)
 - **Options** — A: 0, B: 4, C: 2, D: 6.
 - **Key** — **B (4)**: sqrt(18) = 3·sqrt(2) adds nothing new, so only sqrt(2) and sqrt(3) each double the degree.
+
+## How To Run It
+
+The maker publishes the translations and its evaluation code, with no single runner.
+
+- **Run guide** — [openai/simple-evals](https://github.com/openai/simple-evals): the evaluation code the dataset card points to, including `run_multilingual_mmlu.py`; the README gives only a generic command and says the repository is no longer updated.
+- **Task data** — [openai/MMMLU on Hugging Face](https://huggingface.co/datasets/openai/MMMLU): the 14 human-translated test sets, MIT licence.

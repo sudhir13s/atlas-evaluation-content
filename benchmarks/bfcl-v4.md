@@ -74,7 +74,7 @@ tags:
 - tool-use
 - function-calling
 - leaderboard
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://gorilla.cs.berkeley.edu/leaderboard.html
   title: Berkeley Function Calling Leaderboard (BFCL) V4
@@ -147,3 +147,11 @@ From the v4 web-search blog, a multihop question: **"Who is the founder of the U
 - **Hop 1** — search for the business with the most growth in 2024.
 - **Hop 2** — search for that business's founder.
 - **Answer** — return the name in the "answer" field, which is normalized and checked by **exact match**.
+
+## How To Run It
+
+BFCL-V4 runs with the **`bfcl-eval`** package in the Gorilla repository (`ShishirPatil/gorilla`).
+
+- **Run guide** — [BFCL README](https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/README.md): installation, API keys (including SerpAPI for web search), generating responses and running AST/execution evaluation.
+- **Leaderboard** — [BFCL V4 leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html): overall accuracy, category breakdown, estimated cost and latency.
+- **Paper** — [BFCL ICML 2025 paper](https://proceedings.mlr.press/v267/patil25a.html): AST matching and progression to multi-turn and agentic evaluation.

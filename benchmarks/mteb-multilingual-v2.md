@@ -18,6 +18,37 @@ limitations: Every task counts equally in Mean (Task), so classification, with 4
 citation: https://arxiv.org/abs/2502.13595
 openness: open
 openness_note: The task list, the scoring code (the Apache-2.0 mteb package) and every submitted result (the CC0 embeddings-benchmark/results repository) are public, and the task datasets are public on the Hugging Face Hub under their own licences.
+worked_examples:
+- task_type: Bitext mining (main score F1)
+  input: 'For each English sentence, find its translation among German candidates. English: ''The train leaves at seven.'' Candidates include ''Der Zug fährt um sieben Uhr ab.'' and ''Der Zug kommt um sieben Uhr an.'' (the train arrives at seven).'
+  success:
+    answer: Picks 'Der Zug fährt um sieben Uhr ab.' as the nearest candidate by cosine similarity.
+    why: It is the true translation, so the pair counts as correctly mined and raises F1.
+  failure:
+    answer: Picks 'Der Zug kommt um sieben Uhr an.' because the sentence is almost the same but one verb.
+    why: A near-miss candidate wins; the pair is wrong, which lowers F1 for the language pair.
+  checks: Whether vectors for the same meaning in two languages land closer than vectors for similar but different sentences.
+  scoring: 'Mean (Task): the mean of 131 task main scores, a fraction from 0 to 1; bitext mining tasks contribute F1.'
+- task_type: Clustering (main score V-measure)
+  input: A set of news headlines in several languages about sport, politics and science. The model's vectors are grouped by k-means and compared with the true topic labels.
+  success:
+    answer: Headlines on the same topic fall into one cluster whatever their language.
+    why: The clusters match the topic labels, so V-measure is high.
+  failure:
+    answer: Headlines group by language, with one cluster per language mixing all three topics.
+    why: The clusters follow the language rather than the topic, so they disagree with the labels and V-measure drops.
+  checks: Whether the vector space is organised by meaning across languages instead of by language.
+  scoring: Mean (Task); clustering tasks contribute V-measure.
+- task_type: Classification in a lower-resource language (main score accuracy)
+  input: Short reviews in a language with little training data, labelled positive or negative. MTEB trains a logistic regression classifier on the vectors and tests it on held-out reviews.
+  success:
+    answer: Vectors separate positive from negative reviews, so the classifier labels most held-out reviews correctly.
+    why: The language was represented well enough for a simple classifier to learn the difference.
+  failure:
+    answer: Vectors for most reviews cluster in one region because the language was rarely seen in training, so the classifier leans on the majority label.
+    why: Held-out accuracy falls close to the share of the larger class, dragging down the mean.
+  checks: Whether an embedding model holds up in languages with few speakers or little text, not just English.
+  scoring: Mean (Task); classification tasks, 43 of the 131, contribute accuracy.
 tags:
 - embeddings
 - retrieval
@@ -26,7 +57,7 @@ tags:
 - classification
 - mteb
 - mmteb
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2502.13595
   title: 'MMTEB: Massive Multilingual Text Embedding Benchmark (Enevoldsen et al., 2025)'
@@ -51,6 +82,18 @@ sources:
   trust: 0.95
 - url: https://datasets-server.huggingface.co/rows?dataset=mteb/tatoeba-bitext-mining&config=deu-eng&split=test&offset=0&length=1
   title: Tatoeba bitext mining, German-English test split, first row (mteb/tatoeba-bitext-mining, CC BY 2.0)
+  trust: 0.9
+- url: https://docs.mteb.org/get_started/usage/running_the_evaluation/
+  title: 'MTEB docs: running the evaluation'
+  trust: 0.9
+- url: https://docs.mteb.org/contributing/submitting_results/
+  title: 'MTEB docs: submitting results'
+  trust: 0.9
+- url: https://leaderboard.mteb.org/
+  title: MTEB leaderboard
+  trust: 0.9
+- url: https://docs.mteb.org/overview/available_benchmarks/
+  title: 'MTEB docs: available benchmarks'
   trust: 0.9
 related:
 - benchmark/mteb-eng-v2
@@ -95,3 +138,12 @@ From the Tatoeba bitext mining task on Hugging Face (`mteb/tatoeba-bitext-mining
 - **English** — "Mary said she didn't know where Tom was."
 - **German** — "Maria sagte, sie wisse nicht, wo Tom sei."
 - **Scoring** — the German sentence must be the closest of the 1,000 candidates by cosine similarity; F1 over all pairs is the task's main score.
+
+## How To Run It
+
+MTEB runs on the maker's open-source **`mteb` Python package**.
+
+- **Run guide** — [Running the evaluation](https://docs.mteb.org/get_started/usage/running_the_evaluation/): pass a model and tasks to `mteb.evaluate`.
+- **Framework docs** — [Available benchmarks](https://docs.mteb.org/overview/available_benchmarks/): lists `MTEB(Multilingual, v2)` among the benchmarks you can select.
+- **Leaderboard** — [MTEB leaderboard](https://leaderboard.mteb.org/); results reach it through [Submitting results](https://docs.mteb.org/contributing/submitting_results/).
+- **Paper** — [MMTEB, arXiv 2502.13595](https://arxiv.org/abs/2502.13595): how the 131 tasks were chosen.

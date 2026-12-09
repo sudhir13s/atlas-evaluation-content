@@ -18,13 +18,44 @@ limitations: 'The passkey and needle tasks are synthetic: the needle facts were 
 citation: https://aclanthology.org/2024.emnlp-main.47/
 openness: open
 openness_note: The six tasks are public and ungated in the dwzhu/LongEmbed dataset on Hugging Face, whose card states no licence, and the scoring code (the Apache-2.0 mteb package) and every submitted result (the CC0 embeddings-benchmark/results repository) are public.
+worked_examples:
+- task_type: Synthetic passkey retrieval (long-context needle in filler)
+  input: 'Query: ''What is the passkey for Elena Martinez?'' Candidate pool: 100 filler documents of 16,384 tokens each; only Document #47 contains ''Elena Martinez''s passkey is 84921'' buried at 70% depth.'
+  success:
+    answer: Embedding model assigns highest cosine similarity to Document #47, ranking it #1 out of 100 candidates.
+    why: The document embedding preserves the buried passkey-person binding across 16k tokens without truncating or washing it out, earning nDCG@1 = 1.0.
+  failure:
+    answer: Embedding model truncates inputs at 512 or 2,048 tokens (or dilutes late-position tokens), ranking Document #47 at position #14 behind filler documents with similar opening sentences.
+    why: Because the passkey sits beyond the effective window (or is averaged out by pooling), Document #47 is not ranked #1; nDCG@1 drops to 0.0 for this query.
+  checks: Preserving fine-grained token matches buried deep inside long uniform documents.
+  scoring: 'Mean (Task): mean of six task main scores (nDCG@1 for passkey and needle; nDCG@10 for four real tasks), 0 to 1.'
+- task_type: Synthetic needle retrieval (distinct fact inside prose essays)
+  input: 'Query: ''Which city did the expedition team build its winter relay station near?'' Candidate pool: 100 essay documents of 8,192 tokens each; Document #19 has the inserted fact ''The expedition team built its winter relay station near Tromso'' at 55% depth.'
+  success:
+    answer: Ranks Document #19 at position #1 by cosine similarity above all 99 distractor essays.
+    why: Captures the semantic needle inserted mid-essay rather than matching only the essay's opening theme, achieving nDCG@1 = 1.0.
+  failure:
+    answer: Ranks an essay whose opening paragraph discusses polar exploration at #1 and places Document #19 at #6.
+    why: Over-weights the beginning of the essay and misses the mid-document needle; any rank below #1 scores nDCG@1 = 0.0.
+  checks: Attending uniformly across a full 8k–32k token essay instead of biasing toward the document prefix.
+  scoring: 'Mean (Task): mean of six task main scores (nDCG@1 for passkey and needle; nDCG@10 for four real tasks), 0 to 1.'
+- task_type: Real long-document retrieval (QMSum meeting transcript)
+  input: 'Query: ''What budget compromise did the committee reach regarding transit subsidies?'' Candidate pool: full multi-hour meeting transcripts averaging over 5,000 words; Transcript #8 contains the relevant discussion in the final third.'
+  success:
+    answer: Places Transcript #8 within the top ranks (ideally #1) by cosine similarity against all other transcripts.
+    why: Represents multi-turn topical discussions occurring late in a real transcript, yielding high nDCG@10.
+  failure:
+    answer: Ranks transcripts mentioning general budget openings near the top while pushing Transcript #8 outside the top 10.
+    why: Fails to retain late-transcript semantics in a single vector; falling outside the top 10 contributes 0 to nDCG@10.
+  checks: Semantic retrieval over real, multi-thousand-word documents when relevant evidence sits deep in the text.
+  scoring: 'Mean (Task): mean of six task main scores (nDCG@1 for passkey and needle; nDCG@10 for four real tasks), 0 to 1.'
 tags:
 - embeddings
 - retrieval
 - long-context
 - english
 - mteb
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2404.12096
   title: 'LongEmbed: Extending Embedding Models for Long Context Retrieval (Zhu et al., 2024)'
@@ -35,8 +66,14 @@ sources:
 - url: https://aclanthology.org/2024.emnlp-main.47/
   title: LongEmbed in the EMNLP 2024 proceedings
   trust: 0.95
+- url: https://github.com/dwzhu-pku/LongEmbed
+  title: dwzhu-pku/LongEmbed — authors' official repository
+  trust: 0.9
 - url: https://huggingface.co/datasets/dwzhu/LongEmbed
   title: 'dwzhu/LongEmbed dataset (Hugging Face): six configurations, public, no licence stated'
+  trust: 0.9
+- url: https://docs.mteb.org/
+  title: MTEB — Massive Text Embedding Benchmark documentation
   trust: 0.9
 - url: https://github.com/embeddings-benchmark/mteb/blob/main/mteb/benchmarks/benchmarks/benchmarks.py
   title: 'LongEmbed definition in MTEB: its six tasks and context-length groups (embeddings-benchmark/mteb)'
@@ -93,3 +130,13 @@ The passkey task, as the paper describes it (Figure 3):
 - **Document** — repeated filler such as "The grass is green. The sky is blue. The sun is yellow.", with one person's name and passkey hidden at a random position.
 - **Query** — asks for that person's passkey.
 - **Scoring** — the person's document must be ranked first among the candidates (nDCG@1).
+
+## How To Run It
+
+LongEmbed runs via **MTEB** (`embeddings-benchmark/mteb`), which integrates all six tasks, alongside the authors' original **dwzhu-pku/LongEmbed** repository.
+
+- **Run guide** — [MTEB installation](https://docs.mteb.org/installation/) and [dwzhu-pku/LongEmbed](https://github.com/dwzhu-pku/LongEmbed): run the `LongEmbed` benchmark suite in `mteb` (`nDCG@1` on passkey/needle, `nDCG@10` on the four real tasks).
+- **Framework docs** — [MTEB documentation](https://docs.mteb.org/).
+- **Task data** — [dwzhu/LongEmbed on Hugging Face](https://huggingface.co/datasets/dwzhu/LongEmbed): all six task configurations (`passkey`, `needle`, `narrativeqa`, `qmsum`, `2wikimqa`, `summ_screen_fd`).
+- **Leaderboard** — [MTEB LongEmbed leaderboard](https://mteb-leaderboard.hf.space/benchmark/LongEmbed) and [embeddings-benchmark/results](https://github.com/embeddings-benchmark/results) (CC0 1.0).
+- **Paper** — [arXiv:2404.12096](https://arxiv.org/abs/2404.12096).

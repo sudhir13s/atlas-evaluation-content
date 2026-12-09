@@ -16,13 +16,34 @@ limitations: 'The suite is internal: the task set, its size and the grader promp
 citation: https://cursor.com/cursorbench
 openness: closed
 openness_note: Cursor publishes the leaderboard, changelog and a methodology post, but not the tasks, their number or the grader prompts.
+worked_examples:
+- task_type: Underspecified multi-file edit
+  input: 'A short developer request in the style of a real session, such as ''make the export button respect the active filters'', in a large repository. The prompt names no files, and the agent must locate the code and infer the intended behaviour. These are illustrative; Cursor does not publish its tasks.'
+  success:
+    answer: Searches the codebase for the export action, finds where filter state lives, threads that state into the export call, and updates the related tests and types so the change matches the surrounding design.
+    why: The change reaches the same outcome as the ground-truth solution from the real session, so the agentic grader scores it correct.
+  failure:
+    answer: Adds a filter check inside the button component only, leaving the shared export function and a second export entry point unchanged.
+    why: A plausible local fix that handles the visible case but misses the other code path, so the grader finds the behaviour incomplete against the reference.
+  checks: Whether the agent infers intent and scope from a vague request across several files instead of patching the first place it finds.
+  scoring: Score in percent, graded per task by agentic graders against a ground-truth solution, reported per model and reasoning-effort setting.
+- task_type: Bug investigation from a short report
+  input: 'A one-line report such as ''requests intermittently time out after the last deploy'' with access to the repository and its logs. The agent must find the cause and fix it.'
+  success:
+    answer: Reads the recent changes and the logs, traces the timeouts to a changed connection-pool setting, restores a safe value, and adds a regression test.
+    why: The fix addresses the cause the real session's solution addressed, so the grader accepts it.
+  failure:
+    answer: Raises the request timeout everywhere to hide the symptom.
+    why: A tempting shortcut that stops the errors but leaves the cause, so the grader marks the task incorrect.
+  checks: Whether the agent diagnoses a cause from sparse evidence rather than masking a symptom.
+  scoring: Score in percent, graded per task by agentic graders against a ground-truth solution, reported per model and reasoning-effort setting.
 tags:
 - coding
 - agent
 - code-generation
 - real-world
 - versioned
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://cursor.com/cursorbench
   title: CursorBench — Cursor's leaderboard and changelog
@@ -75,3 +96,10 @@ Zero-shot and agentic: one short request, then multi-step work in a real codebas
 ## Example
 
 Cursor publishes the leaderboard and changelog but no individual tasks. As the maker describes it, a task is a **short request** such as a developer would type, a repository with many files, and an agentic grader that checks the outcome against a ground-truth solution from a real session. Compared with a detailed GitHub issue, the request leaves the agent to find the files, the intent and the acceptable design on its own.
+
+## How To Run It
+
+CursorBench is **closed**: Cursor runs it and publishes the results; there is no public runner or task set.
+
+- **Leaderboard** — [CursorBench page](https://cursor.com/cursorbench): scores, cost and the version changelog. The page describes no way to submit a model.
+- **Method** — [Cursor blog post](https://cursor.com/blog/cursorbench).
