@@ -5,6 +5,13 @@ All notable changes to `ai-evaluation-content`. Grouped by schema version / rele
 
 ## [Unreleased]
 
+### Benchmark section `How To Run It` (optional, no record change required)
+
+- **Added** the optional `## How To Run It` section to `benchmark`, placed after `Example`. It
+  links the maker's own run guide, framework docs, task data and leaderboard, so the commands a
+  reader needs stay with the maker and never go stale here. Benchmarks with no public run guide
+  leave it out. The schema version is unchanged because no frontmatter contract changed.
+
 ### Shared `provenance` definition (no record change)
 
 - **Added** `provenance` to `schema/_shared.schema.json`, the same definition in every atlas

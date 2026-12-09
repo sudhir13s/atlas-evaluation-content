@@ -6,7 +6,8 @@
       "folder": "benchmarks",
       "schema": "schema/benchmark.schema.json",
       "id_prefix": "benchmark/",
-      "sections": ["What It Tests", "How It Scores", "Format", "Limitations", "Example"]
+      "sections": ["What It Tests", "How It Scores", "Format", "Limitations", "Example"],
+      "optional_sections": ["How To Run It"]
     },
     "evaluation-dataset": {
       "folder": "datasets",
