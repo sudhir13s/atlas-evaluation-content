@@ -100,7 +100,7 @@ tags:
 - chinese
 - multilingual
 - reasoning
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2305.08322
   title: 'C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models (Huang et al., 2023)'
@@ -110,6 +110,12 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/ceval/ceval-exam
   title: C-Eval dataset card (ceval/ceval-exam; CC BY-NC-SA 4.0, test set released 2025-07-27)
+  trust: 0.9
+- url: https://github.com/hkust-nlp/ceval
+  title: hkust-nlp/ceval — official repository (How to Evaluate on C-Eval)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/ceval
+  title: lm-evaluation-harness ceval task folder (ceval-valid group)
   trust: 0.9
 related:
 - benchmark/mmlu
@@ -150,3 +156,12 @@ From the computer-network validation split on the Hugging Face dataset card (CC 
 - **Question** — "使用位填充方法，以01111110为位首flag，数据为011011111111111111110010，求问传送时要添加几个0____" (Using bit stuffing with the flag 01111110, how many 0s must be added when sending the data 011011111111111111110010?)
 - **Options** — A: 1, B: 2, C: 3, D: 4.
 - **Key** — **C (3)**: the data holds a run of sixteen 1s, and bit stuffing inserts a 0 after every five consecutive 1s.
+
+## How To Run It
+
+The maker publishes the data and an evaluation guide, no single runner.
+
+- **Run guide** — [How to Evaluate on C-Eval](https://github.com/hkust-nlp/ceval): answer-only and chain-of-thought prompt templates, regular-expression answer extraction, letter-probability scoring for base models.
+- **Task data** — [ceval/ceval-exam on Hugging Face](https://huggingface.co/datasets/ceval/ceval-exam): the full test set is public since 27 July 2025, so it can be scored directly.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/ceval): third-party harness most labs use; the folder covers the validation set only (`ceval-valid`, 52 subjects).
+- **Paper** — [arXiv 2305.08322](https://arxiv.org/abs/2305.08322).

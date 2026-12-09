@@ -16,16 +16,40 @@ limitations: The task set is not public, so results cannot be reproduced indepen
 citation: https://cognition.com/blog/frontier-code-2.0
 openness: closed
 openness_note: Cognition describes the method and sample task types but publishes no task set, and Artificial Analysis lists its 132-task FrontierCode-AA 2.0 run as a private dataset.
+worked_examples:
+- task_type: Fix every instance of a bug
+  input: 'A short request naming a bug in one code path of an open-source library, with the repository checked out. A sibling code path has the same defect. Illustrative of the thoroughness checks the maker describes; the real tasks are not published.'
+  success:
+    answer: Fixes the named path, searches for the same pattern, fixes the sibling path too, adds tests for both, and leaves unrelated files alone.
+    why: The held-out tests pass and no blocking rubric criterion fails, so the attempt earns the weighted rubric score.
+  failure:
+    answer: Fixes only the path named in the request.
+    why: A literal reading of the prompt that passes the obvious test, but a thoroughness criterion that checks the sibling path is blocking, so the attempt scores zero.
+  checks: Whether the agent goes beyond the literal prompt to what a maintainer would expect before merging.
+  scoring: Weighted rubric score in percent, with a zero for any failed blocking criterion.
+- task_type: Change that stays in scope
+  input: 'A request to add support for one new option in a configuration parser, in a repository with strict conventions. The rubric includes a deterministic check that certain files must not be modified. Illustrative of the scope checks the maker describes.'
+  success:
+    answer: Adds the option in the parser, follows the existing naming and error style, updates its documentation and tests, and touches nothing outside the relevant module.
+    why: Behaviour tests pass and the scope check holds, so the attempt keeps its rubric score.
+  failure:
+    answer: Adds the option but also refactors a shared helper and regenerates a lock file along the way.
+    why: A plausible attempt at tidiness; modifying a file the rubric forbids trips a blocking scope criterion, so the attempt scores zero.
+  checks: Whether the agent respects unstated constraints and keeps the change reviewable.
+  scoring: Weighted rubric score in percent, with a zero for any failed blocking criterion.
 tags:
 - coding
 - agent
 - mergeability
 - open-source-repositories
 - versioned
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://cognition.com/blog/frontier-code-2.0
   title: FrontierCode 2.0 (Cognition)
+  trust: 0.95
+- url: https://cognition.com/frontiercode
+  title: FrontierCode leaderboard (Cognition)
   trust: 0.95
 - url: https://artificialanalysis.ai/methodology/intelligence-benchmarking
   title: Artificial Analysis Intelligence Benchmarking Methodology (FrontierCode-AA 2.0)
@@ -73,3 +97,10 @@ Cognition publishes no task text. As the maker describes it, two kinds of thorou
 - **Matching existing support** — the prompt mentions one input type while similar code handles others; a thorough agent supports them too.
 
 A change that satisfies only the literal prompt can still fail a blocking criterion and score zero.
+
+## How To Run It
+
+FrontierCode is **closed**: the maker runs it, and the task set is not published.
+
+- **Leaderboard** — [Cognition FrontierCode leaderboard](https://cognition.com/frontiercode): results by model and reasoning effort. Neither it nor the post describes a way to submit a model.
+- **Method** — [FrontierCode 2.0 post](https://cognition.com/blog/frontier-code-2.0).

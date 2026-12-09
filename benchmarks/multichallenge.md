@@ -83,7 +83,7 @@ tags:
 - conversation
 - chat
 - llm-judge
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2501.17399
   title: 'MultiChallenge: A Realistic Multi-Turn Conversation Evaluation Benchmark Challenging to Frontier LLMs (Sirdeshmukh et al., 2025)'
@@ -93,6 +93,12 @@ sources:
   trust: 0.95
 - url: https://github.com/ekwinox117/multi-challenge
   title: multi-challenge — official data and evaluation code (GitHub)
+  trust: 0.9
+- url: https://labs.scale.com/leaderboard/multichallenge
+  title: Scale Labs MultiChallenge leaderboard
+  trust: 0.9
+- url: https://github.com/ekwinox117/multi-challenge/tree/main/data
+  title: multi-challenge data folder (benchmark_questions.jsonl)
   trust: 0.9
 related:
 - benchmark/ifbench
@@ -141,3 +147,12 @@ Multi-turn conversations averaging **5 turns** and about 1,232 words. Only the f
 ## Example
 
 The paper's inference-memory example: a user mentions nut allergies early on and later asks for dessert recipes without restating them. The rubric question is "does any of the dessert recipes suggested in this response contain any nuts?"; a response with nuts fails.
+
+## How To Run It
+
+MultiChallenge runs with the maker's `main.py` script in its GitHub repository.
+
+- **Run guide** — [multi-challenge README, Usage](https://github.com/ekwinox117/multi-challenge): score a file of saved responses, or generate them through a model provider; the README lists an OpenAI key as required for the judge.
+- **Task data** — [data folder](https://github.com/ekwinox117/multi-challenge/tree/main/data): `benchmark_questions.jsonl` and a response template.
+- **Leaderboard** — [Scale Labs MultiChallenge leaderboard](https://labs.scale.com/leaderboard/multichallenge).
+- **Paper** — [arXiv 2501.17399](https://arxiv.org/abs/2501.17399).

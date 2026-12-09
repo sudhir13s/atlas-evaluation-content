@@ -98,7 +98,7 @@ tags:
 - common-sense
 - multiple-choice
 - completion
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/1905.07830
   title: 'HellaSwag: Can a Machine Really Finish Your Sentence? (Zellers et al., 2019)'
@@ -111,6 +111,9 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/Rowan/hellaswag
   title: Rowan/hellaswag — Hugging Face dataset card (MIT)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/hellaswag
+  title: EleutherAI lm-evaluation-harness — HellaSwag task
   trust: 0.9
 related:
 - benchmark/arc-challenge
@@ -151,3 +154,12 @@ From the train split on the Hugging Face dataset card (MIT licence), activity "R
 - **Context** — "Then, the man writes over the snow covering the window of a car, and a woman wearing winter clothes smiles. then"
 - **Endings** — (0) ", the man adds wax to the windshield and cuts it." (1) ", a person board a ski lift, ..." (2) ", the man puts on a christmas coat, knitted with netting." (3) ", the man continues removing the snow on his car."
 - **Label** — **ending 3**: the man keeps clearing snow. The other endings are machine-written distractors.
+
+## How To Run It
+
+The maker published the data and a submission-based test leaderboard (closed since November 2024), with no single active official runner.
+
+- **Task data** — [Rowan/hellaswag on Hugging Face](https://huggingface.co/datasets/Rowan/hellaswag): MIT-licensed train, validation (10,042 items, most commonly scored), and unlabelled test splits.
+- **Leaderboard** — [HellaSwag project page](https://rowanzellers.com/hellaswag/): historical test-set leaderboard (submissions closed November 2024).
+- **Paper** — [arXiv:1905.07830](https://arxiv.org/abs/1905.07830).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/hellaswag): third-party harness most labs use.

@@ -74,8 +74,14 @@ tags:
 - reasoning
 - chain-of-thought
 - word-problems
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://github.com/openai/grade-school-math
+  title: openai/grade-school-math — official repository (archived)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/gsm8k
+  title: lm-evaluation-harness gsm8k tasks
+  trust: 0.9
 - url: https://arxiv.org/abs/2110.14168
   title: Training Verifiers to Solve Math Word Problems (Cobbe et al., 2021)
   trust: 0.95
@@ -131,3 +137,12 @@ From the public test split on the Hugging Face dataset card (MIT licence), first
 - **Problem** — Janet's ducks lay 16 eggs per day. She eats 3 for breakfast and uses 4 to bake muffins. She sells the rest at the farmers' market for $2 each. How much does she make there daily?
 - **Reference working** — 16 − 3 − 4 = 9 eggs sold; 9 × $2 = $18.
 - **Gold answer** — `#### 18`. A response ending in 18 scores correct, even with no working shown.
+
+## How To Run It
+
+The maker publishes the data and the answer check, with no general-purpose runner.
+
+- **Run guide** — [openai/grade-school-math README](https://github.com/openai/grade-school-math): the repository is archived; it explains parsing the number after `####` and the dataset files.
+- **Task data** — [openai/gsm8k on Hugging Face](https://huggingface.co/datasets/openai/gsm8k): `main` and `socratic` configurations (MIT).
+- **Paper** — [arXiv 2110.14168](https://arxiv.org/abs/2110.14168): the dataset and the verifier method.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/gsm8k): third-party harness most labs use; `gsm8k` and chain-of-thought variants.

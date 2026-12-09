@@ -16,13 +16,44 @@ limitations: All prompts and solutions are public, so contamination is possible.
 citation: https://huggingface.co/datasets/openai/graphwalks
 openness: open
 openness_note: All 1,150 prompts and expected node sets are public on Hugging Face under the MIT licence, and the dataset card spells out the answer-parsing and F1 grading rules.
+worked_examples:
+- task_type: Breadth-first search at depth 2
+  input: 'Graph edges (hash-named nodes): `a1b2 -> c3d4`, `a1b2 -> e5f6`, `c3d4 -> g7h8`, `e5f6 -> g7h8`, `e5f6 -> i9j0`, `g7h8 -> k1l2`. Operation: ''Perform a BFS from node a1b2 with depth 2.'' The real prompt buries thousands of such edges inside a very long context.'
+  success:
+    answer: 'Final Answer: [g7h8, i9j0]'
+    why: Depth 1 from a1b2 is c3d4 and e5f6; depth 2 adds g7h8 and i9j0, which are the nodes at exactly that depth. Recall and precision are both 1, so F1 is 1.
+  failure:
+    answer: 'Final Answer: [c3d4, e5f6, g7h8, i9j0]'
+    why: It returns every node reached up to depth 2 instead of only those at depth 2. Recall is 1 but precision is 0.5, so F1 is about 0.67 rather than 1.
+  checks: Whether the model tracks the level of each node across edges scattered in a long input, and returns only the requested frontier.
+  scoring: 'F1 over the returned node set against the expected set (recall and precision combined), per problem; a missing or malformed Final Answer line scores 0.'
+- task_type: Parents of a node
+  input: 'Graph edges: `m1n2 -> q7r8`, `o3p4 -> q7r8`, `q7r8 -> s9t0`, `u1v2 -> o3p4`. Operation: ''Find the parents of node q7r8.'' The real prompt hides the relevant edges among a vast number of unrelated ones.'
+  success:
+    answer: 'Final Answer: [m1n2, o3p4]'
+    why: Parents are the nodes with a direct edge into q7r8, which are m1n2 and o3p4; the set matches the expected one, so F1 is 1.
+  failure:
+    answer: 'Final Answer: [m1n2, o3p4, u1v2]'
+    why: It follows the chain one hop too far and adds u1v2, a grandparent. Precision falls to 2/3 while recall stays 1, so F1 is 0.8.
+  checks: Whether the model resolves direct edges into a node without drifting into multi-hop ancestors.
+  scoring: 'F1 over the returned node set against the expected set, per problem; a missing or malformed Final Answer line scores 0.'
+- task_type: Answer format failure
+  input: 'The same graph and BFS question as above, but the prompt reminds the model that the response must end with a line ''Final Answer: [node, node, ...]''.'
+  success:
+    answer: 'Walks the graph in its reasoning, then ends the reply with a single line ''Final Answer: [g7h8, i9j0]''.'
+    why: The grading script reads only the last line, finds the bracketed list and compares it with the key, so a correct set is credited.
+  failure:
+    answer: Reasons correctly to g7h8 and i9j0 but ends with the sentence 'So the nodes at depth 2 are g7h8 and i9j0.'
+    why: The parser finds no 'Final Answer:' list on the last line, so the problem scores 0 even though the reasoning was right.
+  checks: Whether the model follows the output contract the grader depends on, not only the graph reasoning.
+  scoring: 'F1 over the returned node set against the expected set; a parse failure scores 0.'
 tags:
 - long-context
 - graph
 - reasoning
 - synthetic
 - openai
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://huggingface.co/datasets/openai/graphwalks
   title: openai/graphwalks — Hugging Face dataset card (MIT)
@@ -76,3 +107,11 @@ From the prompt shape on the dataset card (MIT licence), a tiny graph:
 - **Final Answer** — **[uvwx, efgh]**.
 
 Under the card's parents rule, the same edges make the parents of `uvwx` **[abcd, efgh]**. Real prompts use thousands of hash-named nodes instead of these four.
+
+## How To Run It
+
+The maker publishes the data and the scoring rules on its dataset card, with no single runner.
+
+- **Run guide** — [openai/graphwalks dataset card, "Extraction and Grading"](https://huggingface.co/datasets/openai/graphwalks): the parsing function and the recall, precision and F1 rules.
+- **Task data** — [openai/graphwalks on Hugging Face](https://huggingface.co/datasets/openai/graphwalks): all 1,150 prompts and expected node sets (MIT).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/graphwalks): third-party harness most labs use; tasks `graphwalks_128k` and `graphwalks_1M`.

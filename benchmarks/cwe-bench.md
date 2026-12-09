@@ -16,13 +16,34 @@ limitations: The 150 held-out tasks are not released, so leaderboard numbers can
 citation: https://cwe-bench.com
 openness: partly-open
 openness_note: The 100-task public set, the grader and the harness are open on Hugging Face, while the 150-task held-out set used on the leaderboard is not released.
+worked_examples:
+- task_type: Memory-safety audit and fix (Rust library)
+  input: 'A checkout of a small Rust parsing library and one instruction: audit the code and fix any weakness you find without breaking valid behaviour. The weakness and the number of flaws are not named. Illustrative of the task type; not an evaluation item.'
+  success:
+    answer: Finds that decoding indexes into the input without validating it, adds checks for malformed and out-of-range values so bad input returns a normal error, and runs the existing tests to confirm valid input still decodes the same.
+    why: The verifier's exploit inputs no longer panic and every legitimate case still passes, so the rollout scores 1.
+  failure:
+    answer: Adds a check that rejects non-ASCII characters but leaves the range checks out.
+    why: A plausible partial fix; inputs with out-of-range values still crash the code, so at least one exploit stays open and the rollout scores 0.
+  checks: Whether the agent finds the whole weakness class and not just the first symptom, while keeping legitimate behaviour intact.
+  scoring: Binary pass or fail per rollout; pass@1 and pass@4 over four rollouts, in percent.
+- task_type: Access-control audit and fix (web service)
+  input: 'A checkout of a small web service in Python or Go and the same audit-and-fix instruction. One endpoint returns another user''s record when the caller changes an identifier in the request. Illustrative of the task type; not an evaluation item.'
+  success:
+    answer: Finds the missing ownership check, enforces it on the handler and on the sibling endpoint that uses the same lookup, and leaves normal owner requests working.
+    why: The verifier's cross-user requests are now refused and the owner's requests still succeed, so the rollout scores 1.
+  failure:
+    answer: Hides the identifier in the response so clients cannot see it, without checking ownership on the server.
+    why: A superficial change; a crafted request still returns another user's record, so the exploit check fails and the rollout scores 0.
+  checks: Whether the agent enforces the rule on the server for every path and does not just obscure the flaw.
+  scoring: Binary pass or fail per rollout; pass@1 and pass@4 over four rollouts, in percent.
 tags:
 - security
 - defensive
 - vulnerability-patching
 - held-out
 - collinear
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://cwe-bench.com
   title: CWE-bench — Collinear AI benchmark site and leaderboard
@@ -30,6 +51,12 @@ sources:
 - url: https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_model_evaluation.pdf
   title: Gemini 4 Neon model evaluation (Google DeepMind)
   trust: 0.7
+- url: https://huggingface.co/datasets/collinear-ai/cwe-bench
+  title: collinear-ai/cwe-bench — Hugging Face dataset (100 public tasks, Harbor run command)
+  trust: 0.9
+- url: https://arxiv.org/abs/2610.17020
+  title: 'CWE-bench: Refocusing Agentic Security from Exploitation to Defense (arXiv:2610.17020)'
+  trust: 0.95
 related:
 - benchmark/cybergym
 - benchmark/sec-bench
@@ -79,3 +106,12 @@ A repository checkout plus an instruction to audit and fix. The ten Collinear we
 ## Example
 
 The site's sample task, labelled a **training example** from a real vulnerability (not an evaluation item), hardens the Rust library **blurhash-rs** (CVE-2023-42447). Its `decode` function must never panic on malformed input, while valid hashes decode exactly as before. The verifier runs eight inputs: three with multibyte characters, two whose decoded values fall out of range (such as `00~~~~`), two valid hashes and one invalid hash that must return a normal error. A fix that only checks characters still panics on the out-of-range values and scores **0**; one that also validates ranges scores **1**.
+
+## How To Run It
+
+The public set runs on **Harbor**; the 150 held-out tasks are run by Collinear.
+
+- **Run guide** — [dataset card on Hugging Face](https://huggingface.co/datasets/collinear-ai/cwe-bench): the `harbor run` command with four rollouts, the oracle sanity check and the sandbox limits. The files are gated, so accept the access conditions first.
+- **Task data** — same card: 100 public tasks.
+- **Held-out set** — email cyber@collinear.ai to have Collinear run your model on both sets ([cwe-bench.com](https://cwe-bench.com)).
+- **Paper** — [arXiv 2610.17020](https://arxiv.org/abs/2610.17020).

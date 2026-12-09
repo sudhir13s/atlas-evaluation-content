@@ -75,13 +75,16 @@ tags:
 - competitive-programming
 - contamination-free
 - pass-at-1
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2403.07974
   title: 'LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code (Jain et al., 2024)'
   trust: 0.95
 - url: https://livecodebench.github.io/
   title: LiveCodeBench project site
+  trust: 0.9
+- url: https://livecodebench.github.io/leaderboard.html
+  title: LiveCodeBench Leaderboard
   trust: 0.9
 - url: https://github.com/LiveCodeBench/LiveCodeBench
   title: LiveCodeBench GitHub (release versions, MIT licence)
@@ -138,3 +141,13 @@ The model gets a natural-language problem statement and returns a program. Relea
 ## Example
 
 No single item is quoted here: the dataset card shows no item preview, and its viewer is disabled. As the paper and card describe it, a problem from one of the three platforms gives a statement, input and output format, examples, constraints and a release date. The model returns a program, which runs against the hidden tests; it counts as solved only if it passes them all.
+
+## How To Run It
+
+LiveCodeBench runs via **lcb_runner** in `LiveCodeBench/LiveCodeBench`, the maker's evaluation harness.
+
+- **Run guide** — [LiveCodeBench inference and evaluation](https://github.com/LiveCodeBench/LiveCodeBench#inference-and-evaluation): install with `uv` and run `python -m lcb_runner.runner.main --model {model_name} --scenario codegeneration --evaluate --release_version release_v6`.
+- **Task data** — [livecodebench/code_generation_lite on Hugging Face](https://huggingface.co/datasets/livecodebench/code_generation_lite) (plus `execution` and `test_generation` splits).
+- **Leaderboard** — [LiveCodeBench leaderboard](https://livecodebench.github.io/leaderboard.html).
+- **Versions** — [Dataset versions](https://github.com/LiveCodeBench/LiveCodeBench#dataset-versions): pass `--release_version` (`release_v1` through `release_v6`) and cite the date window.
+- **Paper** — [arXiv:2403.07974](https://arxiv.org/abs/2403.07974).

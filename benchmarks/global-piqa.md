@@ -90,8 +90,14 @@ tags:
 - reasoning
 - culture
 - physical
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://huggingface.co/datasets/mrlbenchmarks/global-piqa-parallel
+  title: mrlbenchmarks/global-piqa-parallel — parallel split dataset card
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/global_piqa
+  title: lm-evaluation-harness global_piqa tasks
+  trust: 0.9
 - url: https://arxiv.org/abs/2510.24081
   title: 'Global PIQA: Evaluating Commonsense Reasoning Across 100+ Languages and Cultures (Chang et al., 2025)'
   trust: 0.95
@@ -148,3 +154,12 @@ From the Mesopotamian Arabic (`acm_arab`) non-parallel subset on the Hugging Fac
 - **Solution 0** — "When we cook harees, we use ghee." (الدهن الحر)
 - **Solution 1** — "When we cook harees, we use date syrup." (دبس التمر)
 - **Label** — **0 (ghee)**. Picking the right one needs local cooking knowledge, not just physics.
+
+## How To Run It
+
+The maker publishes the data and the scoring method, with no single runner.
+
+- **Task data** — [non-parallel split](https://huggingface.co/datasets/mrlbenchmarks/global-piqa-nonparallel) and [parallel split](https://huggingface.co/datasets/mrlbenchmarks/global-piqa-parallel) on Hugging Face; evaluation use only.
+- **Run guide** — [mrlbenchmarks/global-piqa repository](https://github.com/mrlbenchmarks/global-piqa): licence, dataset descriptions and published results on existing models in `eval_results/`.
+- **Paper** — [arXiv 2510.24081](https://arxiv.org/abs/2510.24081): the cloze and generation scoring settings.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/global_piqa): third-party harness most labs use; cloze and generation groups for both splits.

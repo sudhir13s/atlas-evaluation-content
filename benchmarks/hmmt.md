@@ -74,7 +74,7 @@ tags:
 - competition-math
 - reasoning
 - final-answer
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://matharena.ai/
   title: 'MathArena: Evaluating LLMs on Uncontaminated Math Competitions'
@@ -93,6 +93,9 @@ sources:
   trust: 0.9
 - url: https://github.com/eth-sri/matharena
   title: eth-sri/matharena — MathArena evaluation code
+  trust: 0.9
+- url: https://github.com/eth-sri/matharena/tree/main/configs/competitions/hmmt
+  title: MathArena HMMT competition configs
   trust: 0.9
 related:
 - benchmark/aime
@@ -130,3 +133,12 @@ From the MathArena HMMT February 2025 dataset card (CC BY-NC-SA 4.0), Problem 1,
 
 - **Problem** — Compute the sum of the positive divisors of 9! that have units digit 1.
 - **Gold answer** — **103** (the divisors are 1, 21 and 81). The model's boxed answer is parsed and compared with it.
+
+## How To Run It
+
+HMMT editions in this benchmark run on **MathArena** (`eth-sri/matharena`), the evaluator's open-source harness.
+
+- **Run guide** — [MathArena README](https://github.com/eth-sri/matharena#running-an-eval): install with `uv` and run `uv run python scripts/run.py --comp hmmt/<contest> --models <model>`.
+- **Task data** — [HMMT competition configs](https://github.com/eth-sri/matharena/tree/main/configs/competitions/hmmt) and [MathArena/hmmt_feb_2025 on Hugging Face](https://huggingface.co/datasets/MathArena/hmmt_feb_2025) (CC BY-NC-SA 4.0).
+- **Leaderboard** — [matharena.ai](https://matharena.ai/): official live results across HMMT contests.
+- **Paper** — [arXiv:2505.23281](https://arxiv.org/abs/2505.23281).

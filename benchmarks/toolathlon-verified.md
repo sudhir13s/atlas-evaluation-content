@@ -76,7 +76,7 @@ tags:
 - long-horizon
 - multi-tool
 - leaderboard
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2510.25726
   title: 'The Tool Decathlon: Benchmarking Language Agents for Diverse, Realistic, and Long-Horizon Task Execution (Li et al., 2025)'
@@ -89,6 +89,9 @@ sources:
   trust: 0.9
 - url: https://toolathlon.xyz/docs/leaderboard
   title: Toolathlon-Verified leaderboard (maker's page; new score series statement)
+  trust: 0.9
+- url: https://github.com/hkust-nlp/Toolathlon/tree/main/tasks/finalpool
+  title: Toolathlon tasks/finalpool — task folders
   trust: 0.9
 related:
 - benchmark/bfcl-v4
@@ -137,3 +140,13 @@ From the paper's Figure 1, Example #2 (paraphrased; the paper is CC BY 4.0):
 - **Setting** — an administrative agent watches a **Snowflake database** of customer tickets.
 - **Steps** — find the **PDF operation manual** on handling overdue tickets, apply it, and send the required **emails** to managers and customers.
 - **Grading** — the task's evaluation script checks the emails and resulting state against ground truth.
+
+## How To Run It
+
+Toolathlon runs from the maker's own **hkust-nlp/Toolathlon repository scripts**, with tasks in Docker or Podman containers.
+
+- **Run guide** — [Toolathlon README, quick start](https://github.com/hkust-nlp/Toolathlon): local setup, a one-task smoke test and parallel runs. The maker says the public evaluation service is suspended, so run locally.
+- **Framework docs** — [Toolathlon docs site](https://toolathlon.xyz/).
+- **Task data** — [tasks/finalpool](https://github.com/hkust-nlp/Toolathlon/tree/main/tasks/finalpool): task definitions and evaluation scripts.
+- **Leaderboard** — [Toolathlon-Verified leaderboard](https://toolathlon.xyz/docs/leaderboard).
+- **Paper** — [The Tool Decathlon (arXiv 2510.25726)](https://arxiv.org/abs/2510.25726).

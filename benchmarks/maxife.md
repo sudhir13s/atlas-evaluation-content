@@ -74,7 +74,7 @@ tags:
 - instruction-following
 - cross-lingual
 - generation
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2506.01776
   title: 'MaXIFE: Multilingual and Cross-lingual Instruction Following Evaluation (Liu et al., ACL 2025)'
@@ -134,3 +134,9 @@ The paper gives the two parts separately; no full item is quoted because no data
 - **An instruction** — "In the response, the word or phrase 'Computer' should appear at least 6 times."
 
 An item attaches one to three such instructions to a basic question, and a rule-based checker would count the occurrences of the required word in the answer.
+
+## How To Run It
+
+MaXIFE cannot be run externally because the authors have not released the dataset or evaluation code; only the maker's own paper results are available, and no public submission page exists.
+
+- **Paper** — [arXiv:2506.01776](https://arxiv.org/abs/2506.01776) and [ACL Anthology 2025.acl-long.698](https://aclanthology.org/2025.acl-long.698/): full scoring methodology, instruction taxonomy, and illustrative prompts.

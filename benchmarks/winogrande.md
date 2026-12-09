@@ -88,7 +88,7 @@ tags:
 - common-sense
 - coreference
 - multiple-choice
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/1907.10641
   title: 'WinoGrande: An Adversarial Winograd Schema Challenge at Scale (Sakaguchi et al., 2019)'
@@ -101,6 +101,9 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/allenai/winogrande
   title: allenai/winogrande — Hugging Face dataset card
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/winogrande
+  title: lm-evaluation-harness winogrande task
   trust: 0.9
 related:
 - benchmark/hellaswag
@@ -139,3 +142,12 @@ From the debiased train split on the Hugging Face dataset card:
 - **Sentence** — "The fish swam away from Neil and towards Robert because _ was pouring the food in the aquarium."
 - **Options** — (1) Neil (2) Robert
 - **Answer** — **Robert**: fish swim towards the person feeding them.
+
+## How To Run It
+
+The maker publishes the data and a scorer, **`eval.py`**, in the allenai repository.
+
+- **Run guide** — [WinoGrande README, Evaluation and Submission to Leaderboard](https://github.com/allenai/winogrande): `eval.py` scores the dev split; test labels are withheld, so test results need a leaderboard submission as that README describes.
+- **Task data** — [allenai/winogrande on Hugging Face](https://huggingface.co/datasets/allenai/winogrande).
+- **Paper** — [WinoGrande (arXiv 1907.10641)](https://arxiv.org/abs/1907.10641).
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/winogrande): third-party harness most labs use.

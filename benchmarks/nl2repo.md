@@ -75,7 +75,7 @@ tags:
 - long-horizon
 - repository
 - python
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2512.12730
   title: 'NL2Repo-Bench: Towards Long-Horizon Repository Generation Evaluation of Coding Agents (Ding et al., 2025)'
@@ -135,3 +135,11 @@ From the public repository, the **aiofiles** task (`test_files/aiofiles/start.md
 - **Sections** — project goals, the instruction, environment configuration, architecture, an API usage guide, and function-level implementation notes.
 - **Grading** — the library the agent builds runs against the original aiofiles test suite, 211 test cases.
 - **Score** — the share of those tests that pass.
+
+## How To Run It
+
+NL2Repo-Bench runs on the makers' **OpenHands-based Docker harness** in the official repository.
+
+- **Run guide** — [NL2RepoBench Running the Code](https://github.com/multimodal-art-projection/NL2RepoBench#running-the-code): Docker prerequisites (`openhands:0.56` and `runtime:0.56-nikolaik`), `config.toml`, and `config.json` batch setup.
+- **Task data** — [NL2RepoBench repository](https://github.com/multimodal-art-projection/NL2RepoBench): the 104 task specifications and test files under `test_files/`, plus Docker evaluation scripts.
+- **Paper** — [arXiv:2512.12730](https://arxiv.org/abs/2512.12730): benchmark construction, task categories, and scoring.

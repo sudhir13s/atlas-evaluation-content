@@ -101,8 +101,11 @@ tags:
 - multiple-choice
 - frontier
 - google-proof
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/gpqa
+  title: lm-evaluation-harness gpqa tasks (main, diamond, extended)
+  trust: 0.9
 - url: https://arxiv.org/abs/2311.12022
   title: 'GPQA: A Graduate-Level Google-Proof Q&A Benchmark (Rein et al., 2023)'
   trust: 0.95
@@ -150,3 +153,12 @@ Four-option multiple choice. The paper's baselines include zero-shot, few-shot a
 **No GPQA Diamond item is shown here.** The authors request that people "do not reveal examples from this dataset in plain text or images online", and the files carry a canary string so training corpora can filter them out.
 
 As the paper describes the task, each item is a biology, physics or chemistry question written by a PhD-level expert, with **four answer options**, one correct. The model answers with one letter, scored against the key. The illustrative examples on this page are site-written, not dataset items.
+
+## How To Run It
+
+The maker publishes the data and baseline code for all of GPQA, with no general-purpose runner; Diamond is one subset of that release.
+
+- **Run guide** — [idavidrein/gpqa README](https://github.com/idavidrein/gpqa): the `run_baseline.py` script with zero-shot, few-shot, chain-of-thought and web-retrieval prompt types.
+- **Task data** — [Idavidrein/gpqa on Hugging Face](https://huggingface.co/datasets/Idavidrein/gpqa): gated; accept the terms, including not posting examples online.
+- **Paper** — [arXiv 2311.12022](https://arxiv.org/abs/2311.12022): how the Diamond subset is selected.
+- **Common runner** — [lm-evaluation-harness task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/gpqa): third-party harness most labs use; Diamond variants such as `gpqa_diamond_zeroshot`.

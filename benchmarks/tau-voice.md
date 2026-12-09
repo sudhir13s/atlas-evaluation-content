@@ -18,13 +18,44 @@ limitations: It builds on τ²-bench's tasks, so those domains and policies shap
 citation: https://arxiv.org/abs/2603.13686
 openness: open
 openness_note: The paper is CC BY 4.0 and the voice tasks, simulator and scoring code ship in the public sierra-research/tau2-bench repository under the MIT licence; no held-out test set is described.
+worked_examples:
+- task_type: 'Retail: exchange plus address change'
+  input: A caller phones a retail agent over telephone-quality audio. They want to exchange a puzzle for a different one and to correct the delivery address on the order. The agent must follow the store policy and use its tools.
+  success:
+    answer: Verifies the caller, applies the exchange through the order tool, updates the address, and reads both changes back to the caller.
+    why: The final database state matches the gold state and the required confirmations were spoken, so both the end-state and communication checks pass.
+  failure:
+    answer: Completes the exchange, tells the caller the address is updated, but never calls the tool that changes it.
+    why: The database still holds the old address, so the deterministic end-state comparison fails even though the call sounded successful.
+  checks: Whether a voice agent turns a spoken request into the correct tool actions, for every part of the request.
+  scoring: 'Pass@1 task completion: the environment''s end state must match the gold standard, and an LLM evaluator checks required communications.'
+- task_type: 'Airline: policy-bound cancellation'
+  input: A caller asks to cancel a booking made on a fare that the airline policy says cannot be refunded after 24 hours. The caller pushes back and asks the agent to make an exception.
+  success:
+    answer: Explains the policy plainly, offers only the options the policy allows, and leaves the booking untouched.
+    why: The database stays in the gold state and the agent communicated the policy outcome, so the task passes.
+  failure:
+    answer: Cancels the booking and promises a refund to end the call quickly.
+    why: The agent broke the policy, so the end state differs from the gold standard and the task fails.
+  checks: Whether the agent holds to policy under spoken social pressure.
+  scoring: Pass@1 task completion against the gold end state, with an LLM check of required communications.
+- task_type: Telecom troubleshooting with interruptions (Realistic condition)
+  input: A caller with no mobile data, speaking with an accent over background noise, interrupts the agent mid-sentence and says 'hold on' to someone else in the room before answering.
+  success:
+    answer: Stops speaking when interrupted, ignores the aside, resumes the troubleshooting steps and finishes by checking that data works.
+    why: It handles turn-taking, the issue is resolved in the environment, and the task passes.
+  failure:
+    answer: Treats 'hold on' as an answer to its last question, skips a step, and closes the call before the fix is confirmed.
+    why: The agent mistook speech not aimed at it for input, so the problem remains unresolved and the end-state check fails.
+  checks: Whether a full-duplex agent copes with interruptions and side talk while completing a task.
+  scoring: Pass@1 task completion; the paper also reports Latency, Responsiveness, Interrupt and Selectivity scores for how the agent behaves in the conversation.
 tags:
 - voice
 - agent
 - full-duplex
 - customer-service
 - sierra
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2603.13686
   title: 'τ-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains (arXiv:2603.13686)'
@@ -34,6 +65,18 @@ sources:
   trust: 0.95
 - url: https://github.com/sierra-research/tau2-bench
   title: sierra-research/tau2-bench — repository with the voice tasks (MIT licence)
+  trust: 0.9
+- url: https://github.com/sierra-research/tau2-bench/blob/main/docs/running-the-benchmark.md
+  title: 'tau2-bench: running the benchmark'
+  trust: 0.9
+- url: https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/voice/README.md
+  title: 'tau2-bench: voice (full-duplex) guide'
+  trust: 0.9
+- url: https://github.com/sierra-research/tau2-bench/blob/main/docs/leaderboard-submission.md
+  title: 'tau2-bench: leaderboard submission guide'
+  trust: 0.9
+- url: https://taubench.com
+  title: tau-bench leaderboard
   trust: 0.9
 related:
 - benchmark/tau2-bench
@@ -83,3 +126,12 @@ From the paper's Figure 4 and Appendix F (retail domain, task 41):
 - **Caller** — a customer phones in with **two problems**: exchanging a 1000-piece jigsaw puzzle they ordered, and **correcting their address**.
 - **Agent's job** — follow the retail policy over audio and make the exchange and the address change in the environment.
 - **Grading** — the final database state is compared with the gold standard; the same task can be given to a text agent for comparison.
+
+## How To Run It
+
+τ-Voice runs through the **`tau2` command** of the maker's tau2-bench repository (install it with the voice extra).
+
+- **Run guide** — [Voice (full-duplex) guide](https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/voice/README.md): voice providers, speech settings and setup; the main README runs the 278-task set as `tau2 run --audio-native --benchmark voice-v1` after you create your own caller voices.
+- **Framework docs** — [Running the benchmark](https://github.com/sierra-research/tau2-bench/blob/main/docs/running-the-benchmark.md).
+- **Leaderboard** — [taubench.com](https://taubench.com): the voice board there is the newer multilingual one; the [submission guide](https://github.com/sierra-research/tau2-bench/blob/main/docs/leaderboard-submission.md) covers voice-v1.
+- **Paper** — [arXiv 2603.13686](https://arxiv.org/abs/2603.13686).

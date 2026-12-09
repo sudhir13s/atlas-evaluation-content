@@ -16,13 +16,34 @@ limitations: Only five languages are covered and most tasks are in three of them
 citation: https://deepswe.datacurve.ai/blog/deepswe
 openness: open
 openness_note: The 113 tasks with environments, verifiers and reference solutions can be downloaded from Hugging Face after accepting the maker's access conditions (the card calls them held-out evaluation data), and the repository is Apache-2.0.
+worked_examples:
+- task_type: Feature addition with a hidden edge case (Go service)
+  input: 'A prompt in the style of the benchmark: ''Add a rate limit to the upload endpoint, configurable per API key, returning the standard too-many-requests response when exceeded.'' The agent has the repository in a container; hidden tests exercise behaviour. Illustrative of the task type; the real tasks are gated.'
+  success:
+    answer: Reads how API keys and middleware are wired, adds a per-key limiter with a configuration option, applies it to the endpoint, and covers the reset window and concurrent requests.
+    why: The behavioural verifier sends bursts under different keys and after the window resets, and every check passes, so the task is resolved.
+  failure:
+    answer: Implements one global counter instead of one per key, and never resets it.
+    why: A plausible simplification that satisfies a single-key smoke test but fails the per-key and reset checks, so the task is not resolved.
+  checks: Whether the agent builds the full behaviour the prompt implies across several files and not just the happy path.
+  scoring: 'Resolved rate in percent: tasks whose verifier passes / tasks attempted.'
+- task_type: Concurrency-aware change (Rust project)
+  input: 'A prompt asking to make a long-running operation cancellable from another thread, with the existing callbacks still behaving correctly after cancellation. Illustrative of the task type; the real tasks are gated.'
+  success:
+    answer: Adds a cancellation handle, checks it in the main loop, and also threads it through the queued callbacks so none run after cancellation.
+    why: The verifier cancels at several points and checks that no later work executes, and all checks pass.
+  failure:
+    answer: Checks the handle only in the main loop, leaving queued callbacks that still run after cancel.
+    why: Most of the logic is right, but the verifier observes callbacks firing after cancellation, so the task is not resolved.
+  checks: Whether the agent finds every code path that must honour a new behaviour, not just the obvious one.
+  scoring: 'Resolved rate in percent: tasks whose verifier passes / tasks attempted.'
 tags:
 - coding
 - agent
 - long-horizon
 - open-source-repositories
 - datacurve
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://deepswe.datacurve.ai/blog/deepswe
   title: DeepSWE — Measuring frontier coding agents (Datacurve)
@@ -32,6 +53,9 @@ sources:
   trust: 0.9
 - url: https://huggingface.co/datasets/datacurve/deep-swe
   title: datacurve/deep-swe — Hugging Face dataset (gated)
+  trust: 0.9
+- url: https://deepswe.datacurve.ai/run
+  title: DeepSWE — how to run the benchmark (Datacurve)
   trust: 0.9
 related:
 - benchmark/swe-bench
@@ -80,3 +104,11 @@ No task text is quoted: the dataset is gated as held-out evaluation data. The la
 - **Goal** — let a running evaluation be cancelled.
 - **Trap** — an agent implemented most of the cancellation logic but missed that `Promise.then` callbacks were still queued without the cancellation handle, so they could run after cancellation.
 - **Verdict** — the behavioural verifier catches that, so the task is not resolved.
+
+## How To Run It
+
+DeepSWE runs on **Pier**, a Harbor-compatible framework the maker publishes.
+
+- **Run guide** — [Run page](https://deepswe.datacurve.ai/run) and the [repository README](https://github.com/datacurve-ai/deep-swe): `uv tool install datacurve-pier`, then `pier run -p deep-swe/tasks --agent mini-swe-agent --model <model>`.
+- **Task data** — [datacurve/deep-swe on Hugging Face](https://huggingface.co/datasets/datacurve/deep-swe), gated; the repository's `tasks/` folder holds the task files.
+- **Leaderboard** — [DeepSWE launch post](https://deepswe.datacurve.ai/blog/deepswe), which links the live board.

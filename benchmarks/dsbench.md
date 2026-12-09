@@ -76,7 +76,7 @@ tags:
 - spreadsheet
 - kaggle
 - multimodal
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2409.07703
   title: 'DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? (Jing et al., ICLR 2025)'
@@ -86,6 +86,12 @@ sources:
   trust: 0.95
 - url: https://github.com/LiqiangJing/DSBench
   title: DSBench — official GitHub repository (data, evaluation, non-commercial use)
+  trust: 0.9
+- url: https://github.com/LiqiangJing/DSBench/blob/main/data_analysis/readme.md
+  title: DSBench data-analysis split — run instructions
+  trust: 0.9
+- url: https://github.com/LiqiangJing/DSBench/blob/main/data_modeling/readme.md
+  title: DSBench data-modeling split — run instructions
   trust: 0.9
 related:
 - benchmark/swe-bench
@@ -132,3 +138,12 @@ From the paper's Appendix I (Table 9), a data-analysis item: the agent receives 
 
 - **Correct answer** — I (121).
 - **Reported failure** — GPT-4o answered wrongly because it treated the district code as a voter identifier.
+
+## How To Run It
+
+DSBench ships **notebooks and scripts in the maker's GitHub repository**, one guide per split.
+
+- **Run guide** — [DSBench README](https://github.com/LiqiangJing/DSBench): clone, install requirements, then follow the guide for each split.
+- **Data analysis** — [data_analysis guide](https://github.com/LiqiangJing/DSBench/blob/main/data_analysis/readme.md): unzip the data, run `eval_GPT.ipynb`, then `compute_answer.py` and `show_result.py`.
+- **Data modelling** — [data_modeling guide](https://github.com/LiqiangJing/DSBench/blob/main/data_modeling/readme.md): unzip the data, run `eval_code_interpreter.ipynb`, then `score4each_com.py` and `show_result.py`.
+- **Paper** — [arXiv 2409.07703](https://arxiv.org/abs/2409.07703).

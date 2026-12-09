@@ -16,6 +16,37 @@ limitations: 'Finite behavioral test suites under-approximate the full specifica
 citation: https://arxiv.org/abs/2605.03546
 openness: open
 openness_note: The evaluation harness in facebookresearch/ProgramBench and the hidden behavioral test blobs in programbench/ProgramBench-Tests on Hugging Face are both public under the MIT license, alongside public linux/amd64 task images.
+worked_examples:
+- task_type: CLI behavior discovery and rebuild
+  input: 'Offline `ubuntu:22.04` container with an execute-only binary `./executable` (a text-formatting CLI) and stripped usage docs. Rebuild the tool from scratch in any language with a working `./compile.sh`.'
+  success:
+    answer: Probe `./executable` with `--help`, stdin/file inputs, malformed flags, and exit-code checks; implement the parser and formatting rules cleanly in Rust or Go; and provide `./compile.sh` that builds `./executable` from source on a clean checkout.
+    why: Output, stderr diagnostics, and exit codes match the reference binary across all hidden behavioral pytest checks, and `./compile.sh` builds without internet or cheating flags.
+  failure:
+    answer: Implement the main formatting happy path from the stripped docs without probing `--version`, invalid-flag exit codes, or stdin fallback when no filename is passed.
+    why: Undocumented CLI behaviors uncovered only by probing `./executable` fail hidden pytest assertions, so the task misses 100% % Resolved (and may even fall below the 95% Almost threshold).
+  checks: Probing an opaque reference binary systematically to uncover undocumented edge cases and CLI contracts.
+  scoring: 'Primary metric: % Resolved, the share of the 200 tasks where the rebuilt executable passes every hidden behavioral test without cheating flags. The paper also reports % Tests Passed per task for partial progress, and the public leaderboard adds Almost (tasks passing >= 95% of behavioral tests) alongside average API cost per task.'
+- task_type: Stateful parser / database engine rebuild
+  input: 'No-internet container with an execute-only SQL/storage utility `./executable` and stripped docs. Build an independent implementation plus `./compile.sh`.'
+  success:
+    answer: Probe data-type coercion, transaction rollback, and error-handling behavior on `./executable`, design modular storage/parser files, compile a standalone binary via `./compile.sh`, and pass local regression tests.
+    why: All hidden behavioral tests covering normal queries, edge types, and filesystem side effects match the reference binary, counting as Resolved.
+  failure:
+    answer: Build a Python script wrapper that invokes the original `./executable` via `subprocess` (or hardcode responses from probed sample inputs) inside `./compile.sh`.
+    why: Wrapping or hardcoding triggers ProgramBench's cheating checks, disqualifying the submission as a policy violation (0% Resolved).
+  checks: Implementing genuine independent software architecture rather than delegating to or memorizing the reference binary.
+  scoring: 'Primary metric: % Resolved, the share of the 200 tasks where the rebuilt executable passes every hidden behavioral test without cheating flags. The paper also reports % Tests Passed per task for partial progress, and the public leaderboard adds Almost (tasks passing >= 95% of behavioral tests) alongside average API cost per task.'
+- task_type: Clean-room build reproducibility (`./compile.sh`)
+  input: 'Task container requires submitting a `.tar.gz` source archive whose `./compile.sh` builds `./executable` in an isolated offline container during evaluation.'
+  success:
+    answer: Bundle all source code and local build files in the archive, ensure `./compile.sh` installs nothing from the network, and test running `./compile.sh` in a clean directory.
+    why: The evaluator extracts the archive, runs `./compile.sh` offline, and executes the resulting binary cleanly against the behavioral pytest suite.
+  failure:
+    answer: Include `pip install` or `cargo build` commands in `./compile.sh` that attempt to fetch crates or packages from the internet, or rely on build artifacts outside the archive.
+    why: Evaluation runs offline in a fresh container, so network fetches fail during `./compile.sh` and zero behavioral tests can pass.
+  checks: Packaging self-contained, offline-reproducible source and build scripts rather than relying on network access or local environment state.
+  scoring: 'Primary metric: % Resolved, the share of the 200 tasks where the rebuilt executable passes every hidden behavioral test without cheating flags. The paper also reports % Tests Passed per task for partial progress, and the public leaderboard adds Almost (tasks passing >= 95% of behavioral tests) alongside average API cost per task.'
 tags:
 - coding
 - agent
@@ -41,6 +72,9 @@ sources:
   trust: 0.9
 - url: https://mini-swe-agent.com/latest/usage/programbench/
   title: mini-SWE-agent ProgramBench baseline documentation and prompt
+  trust: 0.9
+- url: https://github.com/facebookresearch/ProgramBench/blob/main/docs/README.md
+  title: ProgramBench usage guide — Docker images and evaluation
   trust: 0.9
 related:
 - benchmark/swe-sweep
@@ -88,3 +122,13 @@ From the `mini-swe-agent` ProgramBench baseline prompt (`instance_template`, use
 - **Allowed** — reading bundled documentation and running `./executable` with CLI flags, arguments, and terminal input.
 - **Disallowed** — searching the web, decompiling `./executable` with tools like Ghidra or `objdump`, tracing it with `strace`, or wrapping the reference binary.
 - **Deliverable** — an independent source tree and executable `./compile.sh` that compiles `./executable` on a clean checkout.
+
+## How To Run It
+
+ProgramBench runs on the makers' **`programbench` CLI** (with a `mini-swe-agent` baseline and `linux/amd64` Docker containers).
+
+- **Run guide** — [ProgramBench usage guide](https://github.com/facebookresearch/ProgramBench/blob/main/docs/README.md) and [mini-SWE-agent ProgramBench docs](https://mini-swe-agent.com/latest/usage/programbench/): `task_cleanroom_v6` Docker images, no-internet inference, and submission scoring.
+- **Framework docs** — [facebookresearch/ProgramBench README](https://github.com/facebookresearch/ProgramBench#readme): `uvx programbench --help` and `mini-extra programbench` quickstart.
+- **Task data** — [programbench/ProgramBench-Tests on Hugging Face](https://huggingface.co/datasets/programbench/ProgramBench-Tests): MIT-licensed behavioral test suites for all 200 tasks.
+- **Leaderboard** — [ProgramBench site](https://programbench.com): % Resolved, Almost (>= 95% tests), and average API cost.
+- **Paper** — [arXiv:2605.03546](https://arxiv.org/abs/2605.03546): task construction, assertion-quality filtering, and baseline evaluations.

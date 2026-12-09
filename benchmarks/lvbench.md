@@ -16,12 +16,58 @@ limitations: 'The dataset is licensed CC-BY-NC-SA-4.0 for academic research only
 citation: https://arxiv.org/abs/2406.08035
 openness: open
 openness_note: The questions, answers and YouTube video identifiers are public on Hugging Face under CC-BY-NC-SA-4.0 for academic use, and users fetch the videos themselves with the provided download script.
+worked_examples:
+- task_type: Temporal grounding (hour-long sports broadcast)
+  input: 'Video: a 75-minute basketball broadcast. Question: During which quarter-hour segment does the visiting team switch from zone defense to a full-court press?'
+  options:
+  - 00:05–00:15, right after the opening tip-off
+  - 00:22–00:34, during the second-quarter scoring run
+  - 00:48–00:58, midway through the third quarter after the timeout
+  - 01:05–01:12, in the final minutes of overtime
+  success:
+    answer: C — 00:48–00:58, midway through the third quarter after the timeout
+    why: Correctly localizes the tactical shift across the 75-minute timeline rather than guessing an earlier defensive possession.
+  failure:
+    answer: B — 00:22–00:34, during the second-quarter scoring run
+    why: Sparse frame sampling or mistaking an isolated trap for the sustained full-court press places the event in the wrong segment; four-option accuracy scores 0.
+  checks: Pinpointing when a specific event occurs inside a multi-hour video timeline.
+  scoring: Accuracy = questions answered correctly / questions asked, in percent (overall and per skill).
+- task_type: Key information retrieval (long recorded conference / documentary)
+  input: 'Video: a 62-minute company annual meeting recording. Question: What year-over-year percentage growth did the CFO report for international cloud revenue on the Q4 slide?'
+  options:
+  - 14% year-over-year growth
+  - 23% year-over-year growth
+  - 31% year-over-year growth
+  - 42% year-over-year growth
+  success:
+    answer: B — 23% year-over-year growth
+    why: Reads the exact slide figure shown briefly at the 41-minute mark without confusing it with domestic growth (14%) or total revenue growth (31%).
+  failure:
+    answer: C — 31% year-over-year growth
+    why: Picks a real number from an adjacent slide in the presentation (total revenue growth) instead of the specific metric asked; scored incorrect.
+  checks: Retrieving an exact visual/spoken detail from a long video without conflating nearby figures.
+  scoring: Accuracy = questions answered correctly / questions asked, in percent (overall and per skill).
+- task_type: Event understanding & causal reasoning (documentary / TV episode)
+  input: 'Video: a 55-minute science documentary episode. Question: Why did the prototype ocean glider lose telemetry halfway through the deep-water trial?'
+  options:
+  - Its solar array cracked during deck launch.
+  - Saltwater corrosion shorted the battery bus after an O-ring seal failed at depth.
+  - A passing cargo ship severed the surface tether.
+  - The team intentionally powered down the radio to conserve memory.
+  success:
+    answer: B — Saltwater corrosion shorted the battery bus after an O-ring seal failed at depth.
+    why: Connects the earlier O-ring assembly concern shown at minute 18 with the recovery inspection revealed at minute 47.
+  failure:
+    answer: A — Its solar array cracked during deck launch.
+    why: Mentions a minor early-video deck mishap that was actually repaired before deployment, missing the later root cause revealed after recovery.
+  checks: Linking cause and effect separated by tens of minutes across a full video.
+  scoring: Accuracy = questions answered correctly / questions asked, in percent (overall and per skill).
 tags:
 - multimodal
 - video
 - long-context
 - long-video
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2406.08035
   title: 'LVBench: An Extreme Long Video Understanding Benchmark (arXiv:2406.08035)'
@@ -32,8 +78,14 @@ sources:
 - url: https://lvbench.github.io
   title: LVBench — project site and leaderboard
   trust: 0.95
+- url: https://github.com/zai-org/LVBench
+  title: zai-org/LVBench — official download and evaluation repository
+  trust: 0.9
 - url: https://huggingface.co/datasets/zai-org/LVBench
   title: zai-org/LVBench — Hugging Face dataset card
+  trust: 0.9
+- url: https://huggingface.co/spaces/zai-org/LVBench
+  title: LVBench Leaderboard — Hugging Face Space
   trust: 0.9
 ---
 
@@ -79,3 +131,12 @@ From the paper, the question style for three skills:
 - **Reasoning** — "Why did the experiment fail?"
 
 Each real question comes with four answer choices, and the model must pick the one that matches the video. These are the paper's style examples, not full dataset items with options.
+
+## How To Run It
+
+LVBench runs via **zai-org/LVBench** (formerly `THUDM/LVBench`), the maker's download and accuracy-evaluation scripts.
+
+- **Run guide** — [zai-org/LVBench README](https://github.com/zai-org/LVBench#get-evaluation-results-and-submit-to-leaderboard): download YouTube videos using `scripts/download.sh`, install with `pip install -e .`, and evaluate with `scripts/test_acc.py`.
+- **Task data** — [zai-org/LVBench on Hugging Face](https://huggingface.co/datasets/zai-org/LVBench): CC-BY-NC-SA-4.0 questions, answers, and YouTube video IDs.
+- **Leaderboard** — [LVBench project leaderboard](https://lvbench.github.io) and [LVBench Hugging Face Space](https://huggingface.co/spaces/zai-org/LVBench).
+- **Paper** — [arXiv:2406.08035](https://arxiv.org/abs/2406.08035).

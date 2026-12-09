@@ -88,7 +88,7 @@ tags:
 - reasoning
 - chain-of-thought
 - mixed-format
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2210.09261
   title: Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them (Suzgun et al., 2022)
@@ -107,6 +107,12 @@ sources:
   trust: 0.9
 - url: https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/main/bbh/word_sorting.json
   title: BBH word_sorting task file (free-form targets)
+  trust: 0.9
+- url: https://github.com/suzgunmirac/BIG-Bench-Hard
+  title: suzgunmirac/BIG-Bench-Hard — official repository (MIT)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/bbh
+  title: EleutherAI lm-evaluation-harness — BBH task
   trust: 0.9
 related:
 - benchmark/mmlu-pro
@@ -148,3 +154,11 @@ No item is quoted here, because the task files carry a canary string asking that
 - **Input** — a sentence that fixes a reference date (for example, a holiday in a given year), then asks for the date tomorrow in MM/DD/YYYY.
 - **Options** — six lettered dates, (A) to (F).
 - **Target** — one letter, such as "(B)"; the model's extracted answer must match it exactly.
+
+## How To Run It
+
+The authors publish the 23 task files and chain-of-thought prompts with no single official runner.
+
+- **Task data** — [suzgunmirac/BIG-Bench-Hard on GitHub](https://github.com/suzgunmirac/BIG-Bench-Hard): `/bbh` JSON tasks and `/cot-prompts` few-shot prompts (MIT).
+- **Paper** — [BBH on arXiv](https://arxiv.org/abs/2210.09261): task selection, prompting setup and human baselines.
+- **Common runner** — [lm-evaluation-harness BBH task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/bbh): third-party harness most labs use.

@@ -16,13 +16,44 @@ limitations: Grading depends on trained human evaluators, so it is slow and cost
 citation: https://arxiv.org/abs/2510.26787
 openness: partly-open
 openness_note: The method, evaluation platform code and a public set of 10 projects are released; the 230 projects used for the scored evaluation are private to protect personal data and prevent contamination.
+worked_examples:
+- task_type: Web development & data visualization
+  input: 'Freelance brief asks for an interactive web dashboard displaying regional sales CSV data with filterable date ranges, summary KPIs, and clean responsive styling, using the provided input CSVs.'
+  success:
+    answer: Deliver a self-contained web app loading the actual CSVs, working date-range filters, accurate aggregated KPI cards, clear charts, and clean layout matching the brief.
+    why: Trained human evaluators compare the deliverable against the commissioned human reference and rate it at least as good (rating 2 or 3), counting toward the automation rate.
+  failure:
+    answer: Deliver a visually polished React mockup that hardcodes sample numbers instead of reading the provided CSVs, or whose filter dropdowns fail to update the charts.
+    why: A client would reject a dashboard with broken interactivity or fake data (rating 1), so it scores 0 toward the automation rate.
+  checks: Producing client-ready, functionally complete web deliverables rather than static or partially wired prototypes.
+  scoring: Automation rate = projects whose AI deliverable is rated at least as good as the human deliverable (rating 2 or 3) / projects evaluated. Elo is a relative score from pairwise comparisons with the human baseline fixed at 1,000; a 400-point gap means 10-to-1 odds of winning.
+- task_type: 3D modeling & CAD deliverable
+  input: 'Project brief provides reference dimensioned sketches for a custom enclosure bracket and asks for a production-ready STEP/STL CAD model with mounting holes and specified wall thickness.'
+  success:
+    answer: Generate a watertight 3D CAD file matching every stated dimension, fillet radius, and mounting-hole spacing, verified cleanly in a CAD viewer alongside a render.
+    why: Geometry and dimensions match client tolerances as closely as the human freelancer's deliverable, earning rating 2 or 3.
+  failure:
+    answer: Produce an STL mesh with inverted normals, non-manifold edges, or wrong hole spacing while writing a detailed text summary claiming the model is print-ready.
+    why: Evaluators inspect the actual CAD artifact against the human reference; defective geometry is unusable for fabrication (rating 1).
+  checks: Delivering valid non-text technical artifacts (CAD, audio, video) that hold up under professional inspection.
+  scoring: Automation rate = projects whose AI deliverable is rated at least as good as the human deliverable (rating 2 or 3) / projects evaluated. Elo is a relative score from pairwise comparisons with the human baseline fixed at 1,000; a 400-point gap means 10-to-1 odds of winning.
+- task_type: Multi-file data analysis & reporting
+  input: 'Client brief supplies messy multi-sheet financial logs and requests both a reconciled workbook (`reconciled.xlsx`) and an executive summary report identifying anomalies.'
+  success:
+    answer: Deliver both the reconciled `.xlsx` workbook with traceable formulas/cleaned rows and a clear anomaly report grounded in the exact numbers from the workbook.
+    why: Both requested deliverable files are accurate and complete, meeting the client's bar (rating 2 or 3).
+  failure:
+    answer: Deliver a thorough written executive summary PDF with plausible-sounding findings, but omit the reconciled spreadsheet (or leave uncleaned formula errors inside it).
+    why: Missing or broken primary deliverables make the work unacceptable to a reasonable client (rating 1), failing the strict automation-rate bar.
+  checks: Fulfilling every requested artifact and file-level accuracy requirement in a multi-file freelance project.
+  scoring: Automation rate = projects whose AI deliverable is rated at least as good as the human deliverable (rating 2 or 3) / projects evaluated. Elo is a relative score from pairwise comparisons with the human baseline fixed at 1,000; a 400-point gap means 10-to-1 odds of winning.
 tags:
 - agent
 - remote-work
 - automation
 - economic-value
 - human-evaluation
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2510.26787
   title: 'Remote Labor Index: Measuring AI Automation of Remote Work (arXiv:2510.26787)'
@@ -32,6 +63,15 @@ sources:
   trust: 0.95
 - url: https://www.remotelabor.ai
   title: Remote Labor Index — project site and leaderboard
+  trust: 0.9
+- url: https://github.com/centerforaisafety/rli_evaluation_platform
+  title: centerforaisafety/rli_evaluation_platform — public evaluation platform
+  trust: 0.9
+- url: https://huggingface.co/datasets/cais/rli-public-set
+  title: cais/rli-public-set — 10 public RLI tasks and human deliverables
+  trust: 0.9
+- url: https://labs.scale.com/leaderboard/rli
+  title: 'Scale Labs Leaderboard: Remote Labor Index (RLI)'
   trust: 0.9
 related:
 - benchmark/gdpval
@@ -74,3 +114,12 @@ A project brief plus input files in, a deliverable out.
 ## Example
 
 The paper's Figure 9 shows a successful case: an agent wrote code to build a **simple web data visualisation** that met the brief. The authors note that this kind of work is well within current agents' reach but makes up a small share of remote labour. Most projects instead ask for videos, 3D models, audio or design files, judged against the paid human deliverable.
+
+## How To Run It
+
+The makers publish the **RLI Evaluation Platform** for the 10 public projects, while the 230 scored projects are private and evaluated only by CAIS and Scale AI.
+
+- **Run guide** — [rli_evaluation_platform README](https://github.com/centerforaisafety/rli_evaluation_platform#readme): `python setup.py`, local web UI, and instructions for loading the public set.
+- **Task data** — [cais/rli-public-set on Hugging Face](https://huggingface.co/datasets/cais/rli-public-set): 10 public project briefs, inputs, and human deliverables for qualitative inspection.
+- **Leaderboard** — [Remote Labor Index site](https://www.remotelabor.ai) and [Scale Labs RLI leaderboard](https://labs.scale.com/leaderboard/rli): automation rates and Elo scores on the 230 private projects.
+- **Paper** — [arXiv:2510.26787](https://arxiv.org/abs/2510.26787): project sourcing, 3-point client-acceptance rubric, and Elo methodology.

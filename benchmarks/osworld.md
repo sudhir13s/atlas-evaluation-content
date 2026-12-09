@@ -18,13 +18,44 @@ limitations: 'Scores depend on the version: OSWorld, OSWorld-Verified and OSWorl
 citation: https://os-world.github.io
 openness: open
 openness_note: All 369 task configurations and evaluation scripts are public in the xlang-ai/OSWorld repository (evaluation_examples), and the OSWorld 2.0 authors release its 108 tasks, environment and self-hosted websites; the Windows tasks need an activated Windows image.
+worked_examples:
+- task_type: Multi-app desktop workflow (OSWorld 1.0 / Verified)
+  input: 'Desktop shows LibreOffice Calc and a local folder `/home/user/reports/` containing three monthly CSVs. Instruction: ''Combine the three CSVs into one workbook, add a Total column summing Jan-Mar per row, and save it as `/home/user/reports/q1_summary.xlsx`.'''
+  success:
+    answer: Inspect the CSV headers via terminal or Calc, merge rows cleanly into one sheet, enter the `=SUM(B2:D2)` formula down the Total column, save to `/home/user/reports/q1_summary.xlsx`, and verify the file on disk before terminating.
+    why: The target `.xlsx` exists at the exact path with matching cell values and formulas, so the task-specific Python evaluator passes.
+  failure:
+    answer: Save the merged workbook to `/home/user/Desktop/q1_summary.xlsx` (or save as `.csv`, stripping formulas) and declare completion.
+    why: The evaluation script checks `/home/user/reports/q1_summary.xlsx` and inspects cell values/formulas; wrong path or wrong file format fails the final-state check (0 score).
+  checks: Following exact filesystem paths, formats, and formula requirements across real desktop apps rather than stopping once a plausible file exists.
+  scoring: 'Task success rate: tasks whose evaluation script passes / all tasks, in percent. OSWorld 2.0 reports binary task completion as the primary metric and a checkpoint-based partial score as a second number.'
+- task_type: Browser and system settings (OSWorld 1.0 / Verified)
+  input: 'Ubuntu desktop with Chrome open. Instruction: ''Set Chrome to block third-party cookies in settings and clear any existing browsing history from the last 24 hours.'''
+  success:
+    answer: Open `chrome://settings/cookies`, select third-party cookie blocking, then open Clear browsing data, set time range to Last 24 hours with Browsing history checked, confirm, and wait for the UI update to flush to Chrome's profile preferences.
+    why: Chrome's on-disk `Preferences` JSON and History SQLite database reflect both changes, so the final-state script passes.
+  failure:
+    answer: Toggle third-party cookie blocking in the UI, open Clear browsing data, click Clear data with the default 'Last hour' range still selected, and finish.
+    why: Leaving the default 'Last hour' time range leaves older entries from the last 24 hours intact in the History database, so the evaluator fails the history check.
+  checks: Verifying every sub-constraint in a multi-step GUI dialog instead of accepting default dialog options.
+  scoring: 'Task success rate: tasks whose evaluation script passes / all tasks, in percent. OSWorld 2.0 reports binary task completion as the primary metric and a checkpoint-based partial score as a second number.'
+- task_type: Long-horizon workflow with implicit state (OSWorld 2.0)
+  input: 'An expense-reimbursement task: follow a policy PDF and submit a travel claim on a self-hosted web portal, where the policy requires an internal project code stored only with the simulated user.'
+  success:
+    answer: Read the policy PDF, notice the required project code is missing from local files, ask the simulated user for the code, enter it alongside receipts and totals, verify the confirmation state on the portal, and submit.
+    why: Asking the simulated user recovers the hidden state and satisfies all portal checkpoints, earning binary completion and full checkpoint credit.
+  failure:
+    answer: Read the policy PDF, invent a plausible project code matching the example format in the PDF, submit the form, and report done without verifying the portal rejection banner.
+    why: Guessing hidden state instead of querying the simulated user causes the reimbursement portal's backend validation check to fail, losing binary completion (even if early steps earned partial checkpoints).
+  checks: Eliciting unobserved constraints from the simulated user and verifying post-submission state over a long workflow.
+  scoring: 'Task success rate: tasks whose evaluation script passes / all tasks, in percent. OSWorld 2.0 reports binary task completion as the primary metric and a checkpoint-based partial score as a second number.'
 tags:
 - agent
 - computer-use
 - gui
 - desktop
 - versioned
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2404.07972
   title: 'OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments (arXiv:2404.07972)'
@@ -43,6 +74,15 @@ sources:
   trust: 0.95
 - url: https://github.com/xlang-ai/OSWorld
   title: xlang-ai/OSWorld — official repository (tasks in evaluation_examples)
+  trust: 0.9
+- url: https://osworld-v2.xlang.ai/
+  title: OSWorld 2.0 — project site and task showcase
+  trust: 0.9
+- url: https://github.com/xlang-ai/OSWorld-V2
+  title: xlang-ai/OSWorld-V2 — official OSWorld 2.0/2.1 repository (Apache-2.0)
+  trust: 0.9
+- url: https://huggingface.co/datasets/xlangai/osworld_v2_tasks
+  title: xlangai/osworld_v2_tasks — gated OSWorld 2.0/2.1 task classes on Hugging Face
   trust: 0.9
 related:
 - benchmark/agents-last-exam
@@ -93,3 +133,14 @@ From the OSWorld paper's Table 1, a **Chrome** task:
 - **Setup** — an initial-state configuration prepares the browser before the agent starts.
 - **Agent** — works from screenshots, clicking and typing through the browser.
 - **Grading** — the paper lists this task among its examples of annotated evaluation scripts: a script checks the resulting browser state, and the task passes only if that check holds.
+
+## How To Run It
+
+OSWorld runs on the makers' **`desktop_env` harness** (`xlang-ai/OSWorld` for 1.0/Verified and `xlang-ai/OSWorld-V2` for 2.0/2.1).
+
+- **Run guide** — [OSWorld README](https://github.com/xlang-ai/OSWorld#readme): VMware/VirtualBox, KVM Docker, cloud setup, and `python run.py`; see the [OSWorld-V2 README](https://github.com/xlang-ai/OSWorld-V2#readme) for 2.1 setup.
+- **Framework docs** — [OSWorld setup guideline](https://github.com/xlang-ai/OSWorld/blob/main/SETUP_GUIDELINE.md) and [OSWorld 2.1 evaluation guide](https://github.com/xlang-ai/OSWorld-V2/blob/main/docs/PUBLIC_EVALUATION_GUIDELINE_v2.1.md): Google account, proxy, and asset configuration.
+- **Task data** — [evaluation_examples on GitHub](https://github.com/xlang-ai/OSWorld/tree/main/evaluation_examples) for 1.0/Verified, and [xlangai/osworld_v2_tasks on Hugging Face](https://huggingface.co/datasets/xlangai/osworld_v2_tasks) for gated 2.0/2.1 task classes.
+- **Leaderboard** — [OSWorld project site](http://osworld-v1.xlang.ai/) for Verified results and [OSWorld 2.0 site](https://osworld-v2.xlang.ai/) for 2.0 results.
+- **Versions** — [OSWorld-V2 releases](https://github.com/xlang-ai/OSWorld-V2/blob/main/benchmark_releases/README.md): version matrix (`osworld-v2.1` recommended).
+- **Paper** — [arXiv:2404.07972](https://arxiv.org/abs/2404.07972) (OSWorld) and [arXiv:2606.29537](https://arxiv.org/abs/2606.29537) (OSWorld 2.0).

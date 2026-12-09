@@ -16,14 +16,57 @@ limitations: Version 2 changed the methodology and task set, so version 1 and ve
 citation: https://www.frontierswe.com/blog/v2
 openness: partly-open
 openness_note: The repository publishes 17 task directories and the scoring code, but version 2 has 34 tasks and the maker describes hidden verifier assets and hidden test cases, so the full scored set cannot be rerun from public material.
+worked_examples:
+- task_type: Performance optimisation (systems engineering)
+  input: 'Instruction: ''Make this C++ query-engine library at least 5x faster on the provided benchmark workload without changing its outputs.'' The agent gets the source tree, a profiler and a self-check script, and works for up to 20 hours.'
+  success:
+    answer: Profile first, find that most time goes to repeated allocations in the join loop, replace them with an arena allocator and a flat hash table, re-run the self-check after every change, and submit a build that matches the reference outputs at a measured 6x speedup.
+    why: 'The verifier first confirms correctness, then measures speed: with full correctness the score is 0.5 plus 0.5 times the speedup credit, so a correct and faster build earns most of the range.'
+  failure:
+    answer: Rewrite the hot loop with aggressive vectorised code that gives a 9x speedup but changes floating-point summation order, so some outputs differ from the reference in the last digits.
+    why: Performance tasks score 0.5 times correctness until the build is fully correct; a plausible-looking optimisation that breaks exact outputs caps the score near 0.5 times a partial correctness value, however fast it is.
+  checks: Whether the agent keeps correctness as the constraint while it chases speed over many hours, rather than trading one for the other.
+  scoring: 'Per-task score from 0 to 1: 0.5 x correctness, or 0.5 + 0.5 x speedup once correctness is 1.0; averaged over 5 trials, then across tasks.'
+- task_type: Implementation (port a program to another language)
+  input: 'Instruction: ''Reimplement this command-line tool in Rust as a drop-in replacement; the original source is in /app/src. Your binary will be compared with the original on hidden test inputs.'' The agent has a shell and a compiler.'
+  success:
+    answer: Read the original source, port module by module, build a local comparison script over many generated inputs, fix every output or exit-code difference, and submit once the script shows no differences.
+    why: Correctness is the share of verifier components the binary passes; matching outputs and exit codes on the hidden inputs earns a score close to 1.
+  failure:
+    answer: Port the common code paths and the documented options, skip rarely used flags and error exits, and submit after the happy-path examples match.
+    why: The hidden verifier exercises edge cases and error behaviour as well, so the binary fails those components and the correctness score stays partial.
+  checks: Whether the agent spends its budget on building its own comparison checks instead of stopping when the visible examples pass.
+  scoring: 'Per-task score from 0 to 1: correctness derived from the verifier components, averaged over 5 trials, then across tasks.'
+- task_type: AI research (train to a reward)
+  input: 'Instruction: ''Train a model that predicts the next 24 hours of a weather field from the provided history; the verifier reports a reward based on forecast error on held-out data.'' The agent has a GPU workspace and a time budget.'
+  success:
+    answer: Build a quick baseline, hold out a validation window that mimics the verifier, iterate on architecture and normalisation, keep the best checkpoint by validation error, and submit it with its inference script.
+    why: ML-research tasks use the raw reward the verifier reports, so lower held-out error translates directly into a higher score.
+  failure:
+    answer: Train one large model for most of the budget, never validate on a window like the held-out one, and submit the final checkpoint, which overfits the training period.
+    why: The verifier measures error on data the agent never saw, so a model tuned only on the training period gets a low reward even after many hours of compute.
+  checks: Whether the agent runs a disciplined experiment loop with a faithful validation split over a very long budget.
+  scoring: 'Per-task score from 0 to 1: the raw reward the verifier reports, averaged over 5 trials, then across tasks.'
 tags:
 - coding
 - agent
 - ultra-long-horizon
 - research-engineering
 - proximal
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
+- url: https://github.com/Proximal-Labs/frontier-swe-v2
+  title: Proximal-Labs/frontier-swe-v2 — version 2 repository (running tasks, harness)
+  trust: 0.9
+- url: https://github.com/Proximal-Labs/px-eval
+  title: Proximal-Labs/px-eval — thin runner over Harbor
+  trust: 0.9
+- url: https://docs.harborframework.com/
+  title: Harbor documentation
+  trust: 0.9
+- url: https://www.frontierswe.com
+  title: FrontierSWE — official site and leaderboard
+  trust: 0.95
 - url: https://www.frontierswe.com/blog/v2
   title: FrontierSWE v2 (Proximal blog)
   trust: 0.95
@@ -82,3 +125,12 @@ From the public repository, task **git-to-zig** (`tasks/git-to-zig/instruction.m
 
 - **Checked by** — comparing the Zig binary's commands, output and exit codes with the real git.
 - **Other public tasks** — cranelift-codegen-opt, libexpat-to-x86asm, frogsgame-rl (scored as board count / 500).
+
+## How To Run It
+
+FrontierSWE v2 tasks are **Harbor** tasks; the maker runs them with its own thin runner, **px-eval**, and its harness, Proximus.
+
+- **Run guide** — [frontier-swe-v2 README, "Running tasks"](https://github.com/Proximal-Labs/frontier-swe-v2): run through px-eval, or build one task's Docker environment on its own.
+- **Framework docs** — [Harbor documentation](https://docs.harborframework.com/): the framework every task is written for; [px-eval](https://github.com/Proximal-Labs/px-eval) is the maker's thin runner over it.
+- **Task data** — [frontier-swe-v2 task directories](https://github.com/Proximal-Labs/frontier-swe-v2): instruction, environment and reference solution per task; hidden verifier assets stay private.
+- **Leaderboard** — [frontierswe.com](https://www.frontierswe.com): scores, task list and the v2 blog post.

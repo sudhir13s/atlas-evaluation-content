@@ -74,7 +74,7 @@ tags:
 - math
 - reasoning
 - generation
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2504.18428
   title: 'PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts (Wang et al., 2025)'
@@ -90,6 +90,9 @@ sources:
   trust: 0.9
 - url: https://datasets-server.huggingface.co/rows?dataset=Qwen/PolyMath&config=en&split=low&offset=0&length=2
   title: PolyMath English low split, first rows
+  trust: 0.9
+- url: https://Qwen-PolyMath.github.io
+  title: PolyMath — project site and leaderboard
   trust: 0.9
 related:
 - benchmark/math
@@ -140,3 +143,12 @@ From the English low-level split on the Hugging Face dataset card, row `low-en-0
 
 - **Problem** — Janet's ducks lay 16 eggs per day. She eats 3 for breakfast and uses 4 to bake muffins, and sells the rest at the farmers' market for $2 each. How much does she make daily?
 - **Answer** — **18**. The same problem appears in each of the 18 language versions, and the per-language scores are compared.
+
+## How To Run It
+
+The maker publishes the **data and scoring script**, with no single inference runner.
+
+- **Run guide** — [QwenLM/PolyMath README](https://github.com/QwenLM/PolyMath#readme): environment setup, output JSONL schema, `instruction.py` prompts, and evaluation script.
+- **Task data** — [Qwen/PolyMath on Hugging Face](https://huggingface.co/datasets/Qwen/PolyMath): 9,000 parallel problems across 18 languages and four difficulty levels.
+- **Leaderboard** — [PolyMath project site](https://Qwen-PolyMath.github.io): DW-ACC scores across models and languages.
+- **Paper** — [arXiv:2504.18428](https://arxiv.org/abs/2504.18428): difficulty taxonomy, translation calibration, and DW-ACC formula.

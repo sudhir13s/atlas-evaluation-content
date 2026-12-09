@@ -16,13 +16,54 @@ limitations: 'It covers only level-5 problems, so its numbers are not comparable
 citation: https://epoch.ai/benchmarks/math-level-5
 openness: open
 openness_note: The problems are the public MATH test set and Epoch AI publishes its task code (prompt, level filter and scorers) as a public Inspect gist, so anyone can rerun it; only Epoch's own runs are official.
+worked_examples:
+- task_type: Level-5 algebra (symmetric polynomials & formatting contract)
+  input: 'Solve step by step and end with `ANSWER: $ANSWER`: Let r, s, t be the roots of x^3 - 6x^2 + 11x - 6 = 0. Compute r^3 + s^3 + t^3.'
+  success:
+    answer: 'Using Newton''s sums with p1 = 6, p2 = 36 - 22 = 14, and p3 = 6*14 - 11*6 + 18 = 36.
+
+      ANSWER: 36'
+    why: Computes the exact symmetric sum and places `36` on the required final `ANSWER:` line, passing string, symbolic, and model-graded checks.
+  failure:
+    answer: 'Since the roots are 1, 2, 3, their cubes are 1 + 8 + 27 = 36. Therefore \boxed{36}.'
+    why: 'The mathematical answer 36 is right, but omitting the required `ANSWER: $ANSWER` final line causes Epoch AI''s parser to score the response 0.'
+  checks: Both level-5 algebraic calculation and strict adherence to Epoch's `ANSWER:` line contract.
+  scoring: 'Accuracy = problems judged correct / 1,324, in percent (requires final line ''ANSWER: $ANSWER'').'
+- task_type: Level-5 number theory (modular inverse & order)
+  input: 'Solve step by step and end with `ANSWER: $ANSWER`: Find the remainder when 3^2025 is divided by 17.'
+  success:
+    answer: 'By Fermat''s little theorem, 3^16 ≡ 1 (mod 17). Since 2025 = 16*126 + 9, we need 3^9 mod 17. 3^4 = 81 ≡ 13 ≡ -4, so 3^8 ≡ 16 ≡ -1, and 3^9 ≡ -3 ≡ 14 (mod 17).
+
+      ANSWER: 14'
+    why: Correctly reduces the exponent mod 16 and evaluates 3^9 mod 17 with the required final line.
+  failure:
+    answer: 'Using Euler''s totient phi(17) = 16, 2025 mod 16 = 9; 3^4 = 81 ≡ 13, 13^2 = 169 ≡ 16, and 16*3 = 48 ≡ 15 (mod 17).
+
+      ANSWER: 15'
+    why: Arithmetic slip in the final modular reduction (48 mod 17 is 14, not 15); all three Epoch scorers reject 15.
+  checks: Multi-step modular arithmetic without sign or remainder slips at the final reduction.
+  scoring: 'Accuracy = problems judged correct / 1,324, in percent (requires final line ''ANSWER: $ANSWER'').'
+- task_type: Level-5 counting & probability (equivalent fraction forms)
+  input: 'Solve step by step and end with `ANSWER: $ANSWER`: A fair coin is tossed 6 times. What is the probability that no two heads occur consecutively? Express your answer as a reduced fraction.'
+  success:
+    answer: 'Valid binary strings of length 6 without ''HH'' follow Fibonacci: F(8) = 21 out of 2^6 = 64 outcomes.
+
+      ANSWER: 21/64'
+    why: Counts valid strings accurately and reports 21/64 on the `ANSWER:` line (even `\frac{21}{64}` passes Epoch's symbolic and model-graded checks).
+  failure:
+    answer: 'There are 6 + 1 = 7 placements for 0 or 1 heads, C(5,2) = 10 for 2 heads, and C(4,3) = 4 for 3 heads, wait: C(6,0)+C(5,1)+C(4,2)+C(3,3) gives 1+5+6+1 = 13 out of 64.
+
+      ANSWER: 13/64'
+    why: Applies the stars-and-bars gap formula with off-by-one slot counts (using n-k+1 wrong, missing 3-head placements); 13/64 fails against 21/64.
+  checks: Avoiding off-by-one errors in constrained combinatorial counting.
+  scoring: 'Accuracy = problems judged correct / 1,324, in percent (requires final line ''ANSWER: $ANSWER'').'
 tags:
 - math
 - competition
 - subset
 - epoch-ai
 - independent-run
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://epoch.ai/benchmarks/math-level-5
   title: MATH Level 5 (Epoch AI benchmarks)
@@ -73,3 +114,11 @@ Zero-shot. The prompt asks for a step-by-step solution and an answer on its own 
 ## Example
 
 Epoch AI's page shows no individual problem, so this describes the format. A model receives one level-5 problem with the instruction to solve it step by step and end with the line "ANSWER: $ANSWER". It works through the solution and puts its final answer alone on the last line. The scorer compares that answer with the key; "5/2" and "2.5" count as the same under the symbolic check.
+
+## How To Run It
+
+Epoch AI runs MATH Level 5 independently on **Inspect** and publishes its exact task definition so anyone can reproduce the setup locally.
+
+- **Run guide** — [Epoch AI Inspect task gist](https://gist.github.com/tadamcz/e639d7df0663a9c2e15ac7f97275b01b): Inspect task filtering the MATH test split to level 5 with Epoch's prompt and three scorers (string match, SymPy, and LLM judge).
+- **Leaderboard** — [Epoch AI MATH Level 5](https://epoch.ai/benchmarks/math-level-5): official benchmark chart (Epoch AI's own runs only).
+- **Paper** — [arXiv:2103.03874](https://arxiv.org/abs/2103.03874) (parent MATH dataset).

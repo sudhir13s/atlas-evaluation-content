@@ -98,7 +98,7 @@ tags:
 - reasoning
 - science
 - multiple-choice
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/1803.05457
   title: Think you have Solved Question Answering? Try ARC, the AI2 Reasoning Challenge (Clark et al., 2018)
@@ -108,6 +108,9 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/allenai/ai2_arc
   title: allenai/ai2_arc — Hugging Face dataset card (CC BY-SA 4.0)
+  trust: 0.9
+- url: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/arc
+  title: EleutherAI lm-evaluation-harness — ARC task
   trust: 0.9
 related:
 - benchmark/hellaswag
@@ -148,3 +151,11 @@ From the ARC-Challenge train split on the Hugging Face dataset card (CC BY-SA 4.
 - **Question** — one year a park's oak trees produced an unusually large crop of acorns, and the next year the chipmunk population grew. What best explains the increase?
 - **Options** — (A) Shady areas increased. (B) Food sources increased. (C) Oxygen levels increased. (D) Available water increased.
 - **Answer key** — **(B)**: more acorns meant more food for the chipmunks.
+
+## How To Run It
+
+The maker publishes the dataset and scoring rule with no single official runner.
+
+- **Task data** — [allenai/ai2_arc on Hugging Face](https://huggingface.co/datasets/allenai/ai2_arc): ARC-Challenge and ARC-Easy splits with answer keys (CC BY-SA 4.0).
+- **Paper** — [ARC on arXiv](https://arxiv.org/abs/1803.05457): dataset construction, filtering and tie-breaking rule.
+- **Common runner** — [lm-evaluation-harness ARC task](https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/arc): third-party harness most labs use.

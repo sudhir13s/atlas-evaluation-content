@@ -74,7 +74,7 @@ tags:
 - translation
 - machine-translation
 - generation
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2502.12404
   title: 'WMT24++: Expanding the Language Coverage of WMT24 to 55 Languages & Dialects (Deutsch et al., 2025)'
@@ -84,6 +84,9 @@ sources:
   trust: 0.95
 - url: https://huggingface.co/datasets/google/wmt24pp
   title: google/wmt24pp dataset card (Hugging Face, Apache-2.0)
+  trust: 0.9
+- url: https://github.com/google-research/mt-metrics-eval
+  title: google-research/mt-metrics-eval — MT metric toolkit (WMT24++ data section)
   trust: 0.9
 related:
 - benchmark/mmmlu
@@ -137,3 +140,11 @@ From the public data on the Hugging Face dataset card (Apache-2.0), segment 1 of
 
 - **Task** — translate it into Egyptian Arabic (and, in other pairs, into each of the other targets).
 - **Scoring** — the output is compared with the post-edited `target` reference using MetricX-24.
+
+## How To Run It
+
+The maker publishes the data, and no single runner. Translate each source yourself, then score with an MT metric toolkit.
+
+- **Task data** — [google/wmt24pp on Hugging Face](https://huggingface.co/datasets/google/wmt24pp): one file per language pair; use `target` as the reference and drop rows flagged `is_bad_source`.
+- **Framework docs** — [mt-metrics-eval](https://github.com/google-research/mt-metrics-eval): the dataset card points to it for system outputs and metric scores, and its README has a WMT24++ Data section.
+- **Paper** — [WMT24++ (arXiv 2502.12404)](https://arxiv.org/abs/2502.12404).

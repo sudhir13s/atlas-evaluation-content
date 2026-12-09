@@ -74,7 +74,7 @@ tags:
 - reasoning
 - multi-document
 - open-ended
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://artificialanalysis.ai/articles/announcing-aa-lcr
   title: Announcing Artificial Analysis Long Context Reasoning (AA-LCR)
@@ -132,3 +132,10 @@ The whole document set and one question go into the prompt; the model writes a *
 ## Example
 
 The dataset card's sample question: "For the company and quarter where the company reported a 13.5% decline on the prior quarters operating income. What was their adjusted EBITDA? List the company name and adjusted EBITDA." The official answer is "Equinix, $901 million", which the equality checker compares with the model's answer.
+
+## How To Run It
+
+The maker publishes the dataset and equality-checker prompt with no single official runner; Artificial Analysis scores its official leaderboard independently.
+
+- **Task data** — [ArtificialAnalysis/AA-LCR on Hugging Face](https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR): 100 questions (Apache-2.0), pre-extracted document text and the v1.1 judge prompts, with revision `bdae010` pinned for v1.0.0.
+- **Paper** — [Announcing AA-LCR](https://artificialanalysis.ai/articles/announcing-aa-lcr): benchmark design, human validation and evaluation setup.

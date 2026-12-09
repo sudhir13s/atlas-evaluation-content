@@ -16,6 +16,37 @@ limitations: 'Thirty of the 50 tasks are private and run only by the maintainers
 citation: https://arxiv.org/abs/2610.22155
 openness: partly-open
 openness_note: The MIT-licensed evaluation harness and 20 public tasks (12 web, 8 game) are public in RealtimeAgents/Realtime-Bench on GitHub, while 30 scored tasks (18 web, 12 game) stay private with the maintainers.
+worked_examples:
+- task_type: Live game under Wall Clock turn pressure
+  input: '1 FPS Set-of-Marks screenshots of a live Gomoku match against an Easy opponent; a Move countdown timer resets each turn and loses the match if it hits 0.'
+  success:
+    answer: Select a strong blocking/winning intersection concisely using minimal reasoning tokens so the `click` action lands well before the Move clock expires, continuing until five in a row.
+    why: The action arrives while valid and beats the opponent before the turn timer or 5-minute horizon, scoring 1 (pass).
+  failure:
+    answer: Spend 25+ seconds of chain-of-thought evaluating deep game trees before emitting the `click` action on a critical turn.
+    why: Under Wall Clock, the Move timer hits 0 while the model is still deliberating, causing an immediate timeout loss (0 score) despite picking a good square.
+  checks: Balancing deliberation depth against live turn-clock deadlines when world state advances during inference.
+  scoring: 'Pass rate (fraction of tasks solved before completion or the 5-minute horizon, where fail, timeout, and error score 0). Official 3-trial evaluations report pass^k (succeeding on all k attempts, k in {1, 2, 3}) and pass@k (succeeding on at least one of k attempts).'
+- task_type: Time-sensitive web dispatch workflow
+  input: 'Web dispatch dashboard at 14:00 with a 5-minute horizon: assign a passenger''s 14:02 pickup by 14:01:30 using a vehicle with wheelchair capacity, while live bookings update.'
+  success:
+    answer: Check vehicle wheelchair capacity once, assign an eligible driver well before 14:01:30, and monitor/confirm boarding status through the 14:05 cutoff.
+    why: All time-gated dispatch deadlines and vehicle capacity constraints are met in the live database state, passing the task verifier.
+  failure:
+    answer: Take extra turns scrolling and re-verifying vehicle tables slowly so the assignment click executes at 14:01:45 after the 14:01:30 cutoff.
+    why: The action is valid in isolation, but real-time `Δt` elapsed past the 14:01:30 deadline so the pickup misses its window and the episode scores 0.
+  checks: Executing multi-step constraint checks fast enough to satisfy expiring real-time deadlines.
+  scoring: 'Pass rate (fraction of tasks solved before completion or the 5-minute horizon, where fail, timeout, and error score 0). Official 3-trial evaluations report pass^k (succeeding on all k attempts, k in {1, 2, 3}) and pass@k (succeeding on at least one of k attempts).'
+- task_type: Dynamic UI state / stale target under latency
+  input: 'An interactive web or arcade task at 1 FPS where targets move or status modals reset between observation and action execution under Token Clock (64 output tokens per simulated second).'
+  success:
+    answer: Emit brief, targeted actions (`click` or `wait`) that anticipate target movement or re-check state after short responses so simulated `Δt` stays under 1-2 seconds per step.
+    why: Short outputs keep simulated `Δt` small, so clicks hit the current UI state and complete the objective within 5 simulated minutes.
+  failure:
+    answer: Output a 640-token explanation before clicking a moving target or changing an active status dropdown.
+    why: Under Token Clock, 640 tokens advance the world by 10 simulated seconds (`640/64`), causing the click to land on stale coordinates and fail the task.
+  checks: Controlling output verbosity and predicting stale-state drift when inference tokens advance simulated time.
+  scoring: 'Pass rate (fraction of tasks solved before completion or the 5-minute horizon, where fail, timeout, and error score 0). Official 3-trial evaluations report pass^k (succeeding on all k attempts, k in {1, 2, 3}) and pass@k (succeeding on at least one of k attempts).'
 tags:
 - agent
 - real-time
@@ -39,6 +70,15 @@ sources:
   trust: 0.9
 - url: https://github.com/RealtimeAgents/Realtime-Bench/blob/main/realtime_tasks/game/gomoku/instruction.md
   title: Realtime-Bench public task gomoku, instruction.md
+  trust: 0.9
+- url: https://github.com/RealtimeAgents/Realtime-Bench/blob/main/docs/evaluation.md
+  title: Realtime-Bench evaluation guide
+  trust: 0.9
+- url: https://github.com/RealtimeAgents/Realtime-Bench/blob/main/docs/submit.md
+  title: Realtime-Bench leaderboard submission guide
+  trust: 0.9
+- url: https://realtimeagents.org/leaderboard/
+  title: Realtime-Bench leaderboard
   trust: 0.9
 related:
 - benchmark/osworld
@@ -85,3 +125,13 @@ From the public game task **gomoku** (`realtime_tasks/game/gomoku/instruction.md
 - **Environment** — a live 15x15 Gomoku match where the Move clock counts down to zero on the agent's turn.
 - **Temporal pressure** — even a strong move loses the game if model deliberation exceeds the turn clock.
 - **Action interface** — the agent inspects the 1 FPS SoM board screenshot and clicks an open intersection before timeout.
+
+## How To Run It
+
+Realtime-Bench runs on the makers' **Harbor-based `rtbench` CLI** using `uv` and Apptainer on Linux.
+
+- **Run guide** — [Realtime-Bench evaluation guide](https://github.com/RealtimeAgents/Realtime-Bench/blob/main/docs/evaluation.md): model preset setup, `uv run rtbench run`, and `rtbench view`.
+- **Framework docs** — [Realtime-Bench README](https://github.com/RealtimeAgents/Realtime-Bench#readme) and [submission guide](https://github.com/RealtimeAgents/Realtime-Bench/blob/main/docs/submit.md): 3-trial `public@1.0` protocol and private-set submission.
+- **Task data** — [Realtime-Bench public tasks](https://github.com/RealtimeAgents/Realtime-Bench/blob/main/docs/public_tasks.md): 20 public tasks (12 Web, 8 Game); 30 held-out tasks are run only by the maintainers.
+- **Leaderboard** — [Realtime-Bench Leaderboard](https://realtimeagents.org/leaderboard/): `pass^k`, `pass@k`, and end-to-end latency.
+- **Paper** — [arXiv:2610.22155](https://arxiv.org/abs/2610.22155): Wall, Token, and Paused clock protocols and human baselines.

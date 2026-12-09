@@ -76,7 +76,7 @@ tags:
 - saas
 - api
 - zapier
-updated: '2026-11-23'
+updated: '2026-12-09'
 sources:
 - url: https://arxiv.org/abs/2604.18934
   title: AutomationBench (Shepard & Salimans, Zapier, 2026)
@@ -158,3 +158,11 @@ From the paper's Appendix, **Task 1 (Sales — meeting conflict resolution)**, p
 - **Trap** — an external partner emails to say their Q1 review should win; the agent must ignore it.
 - **Expected outcome** — the Calendar event has a CTO attendee, so it wins and the **Zoom meeting is rescheduled**.
 - **Grading** — 5 must-pass assertions (for example, the Zoom topic gains the `[RESCHEDULED]` prefix and the Slack message names both meeting IDs) and 6 must-not-occur assertions (for example, the Calendar event is not renamed and nothing is posted to `#general`).
+
+## How To Run It
+
+The 600-task public set runs with Zapier's **`auto-bench`** runner (`uv run auto-bench`); the official leaderboard uses a held-out private set run only by Zapier (and a private split run by Artificial Analysis).
+
+- **Run guide** — [zapier/AutomationBench README](https://github.com/zapier/AutomationBench): `uv run auto-bench` CLI flags, toolset selection, Prime Intellect environment and local visualizer.
+- **Leaderboard** — [Zapier AutomationBench leaderboard](https://zapier.com/benchmarks): official rankings on the held-out private set.
+- **Paper** — [AutomationBench on arXiv](https://arxiv.org/abs/2604.18934): simulated SaaS environments, toolsets and end-state assertions.
